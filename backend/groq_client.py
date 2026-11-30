@@ -507,7 +507,7 @@ def sanitize_jd_analysis(raw: dict) -> dict | None:
 
 
 def analyze_jd_alignment(jd_text: str, resume_text: str = "", target_role: str = "") -> dict | None:
-    parts = [f"TARGET JOB DESCRIPTION:\n{jd_text[:5000]}"]
+    parts = [f"TARGET JOB DESCRIPTION:\n{jd_text[:8000]}"]
     if resume_text:
         parts.append(f"\nCANDIDATE RESUME:\n{resume_text[:4000]}")
     if target_role:
@@ -519,7 +519,7 @@ def analyze_jd_alignment(jd_text: str, resume_text: str = "", target_role: str =
         max_tokens=1400,
         temperature=0.3,
         required_type=dict,
-        max_input_length=12000,
+        max_input_length=14000,
     )
     return sanitize_jd_analysis(raw) if raw else None
 

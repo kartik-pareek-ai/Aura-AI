@@ -292,7 +292,7 @@ def create_app():
 
         try:
             from groq_client import analyze_jd_alignment
-            result = analyze_jd_alignment(jd_text[:5000], resume_text, target_role)
+            result = analyze_jd_alignment(jd_text[:8000], resume_text[:4000], target_role)
             if not result:
                 return jsonify({"error": "AI analysis service is temporarily busy. Please retry in a few moments."}), 503
             return jsonify(result)
