@@ -120,10 +120,12 @@ def evaluate_answer(session: dict, user_answer: str) -> dict:
         if not isinstance(ev, dict):
             return False
         try:
-            float(ev.get("score"))
+            score_value = float(ev.get("score"))
         except (TypeError, ValueError):
             return False
-        for key in ("strengths", "missing", "ideal_answer_outline"):
+        if score_value != score_value or score_value in (float("inf"), float("-inf")):
+            return False
+        for key in ("strengths", "missing", "ideal_answer_outline", "weakness_tags"):
             if ev.get(key) is not None and not isinstance(ev.get(key), list):
                 return False
         return True

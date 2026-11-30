@@ -229,7 +229,7 @@ export default function InterviewPage() {
                             <span style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.85rem' }}>AI Feedback — previous answer</span>
                             <ScoreBadge score={feedback.score} />
                         </div>
-                        {feedbackStructured ? (
+                        {feedbackStructured && (feedbackStructured.strengths?.length > 0 || feedbackStructured.missing?.length > 0 || feedbackStructured.ideal_answer_outline?.length > 0 || feedbackStructured.verdict) ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', fontSize: '0.88rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
                                 {feedbackStructured.strengths?.length > 0 && (
                                     <div>
