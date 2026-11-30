@@ -60,14 +60,30 @@ def create_app():
         CORS(app, origins=dev_origins, supports_credentials=True)
         logger.info("CORS initialized with standard local development origins.")
 
+    # Trust X-Forwarded-For only when the deployment explicitly opts in via
+    # TRUST_PROXY=true (e.g. Render/nginx in front). Otherwise client-supplied
+    # forwarding headers are ignored and the socket peer address is used.
+    trust_proxy = os.environ.get("TRUST_PROXY", "").lower() in ("1", "true", "yes")
+    if trust_proxy:
+        try:
+            from werkzeug.middleware.proxy_fix import ProxyFix
+            app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+            logger.info("ProxyFix enabled: trusting one proxy hop for client IP (TRUST_PROXY=true).")
+        except Exception as e:
+            logger.warning(f"ProxyFix unavailable, falling back to remote_addr: {e}")
+
     # In-memory IP Rate Limiter
     # Note: Current deployment uses instance-local rate limiting.
     # A distributed Redis-backed limiter would be appropriate if the application is later scaled across multiple backend instances.
     _rate_limit_store = defaultdict(lambda: defaultdict(list))
 
+    def _client_ip() -> str:
+        # After ProxyFix, request.remote_addr already reflects the real client.
+        # Without it, remote_addr is the direct peer (safe default).
+        return request.remote_addr or "unknown"
+
     def check_rate_limit(action: str, max_requests: int = 30, window_seconds: int = 60) -> bool:
-        forwarded = request.headers.get("X-Forwarded-For", "")
-        ip = forwarded.split(",")[0].strip() if forwarded else (request.remote_addr or "unknown")
+        ip = _client_ip()
         now = time.time()
         requests_list = _rate_limit_store[action][ip]
         # Drop timestamps older than window
@@ -244,10 +260,26 @@ def create_app():
         if not check_rate_limit("jd_analyze", max_requests=8, window_seconds=60):
             return jsonify({"error": "JD analysis rate limit reached. Please wait a moment."}), 429
 
-        data = request.get_json() or {}
-        jd_text = (data.get("jd_text") or "").strip()
-        resume_text = (data.get("resume_text") or "").strip()
-        target_role = (data.get("target_role") or "").strip()[:80]
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Request body must be a JSON object."}), 400
+
+        def _field(name, max_len=None):
+            value = data.get(name)
+            if value is None:
+                return ""
+            if not isinstance(value, str):
+                return None
+            value = value.strip()
+            return value[:max_len] if max_len else value
+
+        jd_text = _field("jd_text")
+        resume_text = _field("resume_text")
+        target_role = _field("target_role", 80)
+        if jd_text is None or resume_text is None or target_role is None:
+            return jsonify({"error": "jd_text, resume_text, and target_role must be strings."}), 400
+        resume_text = resume_text or ""
+        target_role = target_role or ""
 
         if len(jd_text) < 100:
             return jsonify({"error": "Job description is too short. Paste the full JD (at least 100 characters)."}), 400

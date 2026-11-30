@@ -255,14 +255,15 @@ def ask_groq(
     chat_history: list = None,
     system_override: str = None,
     max_tokens: int = 600,
-    temperature: float = 0.7
+    temperature: float = 0.7,
+    max_input_length: int = MAX_INPUT_LENGTH
 ) -> str | None:
     client = _get_groq_client()
     if not client:
         return None
 
     # Guard against excessively large user input
-    bounded_user_message = (user_message or "").strip()[:MAX_INPUT_LENGTH]
+    bounded_user_message = (user_message or "").strip()[:max_input_length]
     if not bounded_user_message:
         return None
 
@@ -387,13 +388,15 @@ def extract_json_block(text: str):
 
 
 def ask_groq_json(user_message: str, system_prompt: str, max_tokens: int = 2000,
-                  temperature: float = 0.4, required_type=(dict, list)) -> dict | list | None:
+                  temperature: float = 0.4, required_type=(dict, list),
+                  max_input_length: int = MAX_INPUT_LENGTH) -> dict | list | None:
     """Call Groq and parse the response as JSON with validation."""
     response = ask_groq(
         user_message=user_message,
         system_override=system_prompt,
         max_tokens=max_tokens,
-        temperature=temperature
+        temperature=temperature,
+        max_input_length=max_input_length,
     )
     if not response:
         return None
@@ -516,6 +519,7 @@ def analyze_jd_alignment(jd_text: str, resume_text: str = "", target_role: str =
         max_tokens=1400,
         temperature=0.3,
         required_type=dict,
+        max_input_length=12000,
     )
     return sanitize_jd_analysis(raw) if raw else None
 

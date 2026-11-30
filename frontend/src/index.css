@@ -440,6 +440,10 @@ body {
   display: none;
 }
 
+.print-only {
+  display: none;
+}
+
 /* Print / Save-as-PDF: light, ink-friendly output with interactive chrome removed */
 @media print {
   :root {
@@ -458,6 +462,10 @@ body {
   .no-print,
   .bg-orb {
     display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
   }
 
   body {
