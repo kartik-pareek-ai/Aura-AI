@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { Upload, FileText, CheckCircle, AlertCircle, Loader, BarChart3, Zap, Download } from 'lucide-react'
+import { Upload, FileText, CheckCircle, AlertCircle, Loader, BarChart3, Zap, TrendingUp, Target, RefreshCw } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
 
 const ScoreRing = ({ score, size = 120 }) => {
@@ -31,6 +31,50 @@ const SectionBar = ({ label, score, max }) => {
             <div style={{ height: 6, borderRadius: 3, background: 'var(--border-subtle)', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${pct}%`, borderRadius: 3, background: color, transition: 'width 1s ease' }} />
             </div>
+        </div>
+    )
+}
+
+const CategoryBar = ({ label, score }) => (
+    <SectionBar label={label} score={score} max={100} />
+)
+
+const BulletRewrite = ({ item, index }) => (
+    <div style={{
+        border: '1px solid var(--border-subtle)', borderRadius: 12, padding: '0.9rem 1rem',
+        background: 'var(--bg-secondary)', marginBottom: '0.75rem'
+    }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: '0.5rem' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-dim)', letterSpacing: '0.04em' }}>BULLET {index + 1}</span>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                <span style={{ color: 'var(--danger)', fontSize: '0.75rem', fontWeight: 700, marginTop: 2, flexShrink: 0 }}>BEFORE</span>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', lineHeight: 1.55 }}>{item.original}</p>
+            </div>
+            {item.improved && (
+                <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                    <span style={{ color: 'var(--success)', fontSize: '0.75rem', fontWeight: 700, marginTop: 2, flexShrink: 0 }}>AFTER</span>
+                    <p style={{ color: 'var(--text-primary)', fontSize: '0.84rem', lineHeight: 1.55 }}>{item.improved}</p>
+                </div>
+            )}
+        </div>
+    </div>
+)
+
+const BadgeList = ({ items, variant = 'gap' }) => {
+    if (!items?.length) return null
+    const styles = variant === 'gap'
+        ? { background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', color: 'var(--danger-soft)' }
+        : { background: 'rgba(127,168,201,0.1)', border: '1px solid rgba(127,168,201,0.35)', color: 'var(--info-soft)' }
+    return (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {items.map((item, i) => (
+                <span key={i} style={{
+                    padding: '5px 12px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600,
+                    ...styles
+                }}>{item}</span>
+            ))}
         </div>
     )
 }
@@ -173,14 +217,15 @@ export default function ResumePage() {
                 
                 {result && (
                     <div style={{ animation: 'fadeIn 0.5s ease' }}>
-                        
+
+                        {/* Score overview */}
                         <div className="glass-card" style={{ padding: '1.75rem', marginBottom: '1.25rem', display: 'flex', flexWrap: 'wrap', gap: '2rem', alignItems: 'center' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-                                <ScoreRing score={result.score} size={130} />
+                                <ScoreRing score={result.overall_score ?? result.score} size={130} />
                                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Overall Score</span>
                             </div>
                             <div style={{ flex: 1, minWidth: 220 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1rem', flexWrap: 'wrap' }}>
                                     <span style={{
                                         padding: '4px 14px', borderRadius: 20, fontSize: '0.8rem', fontWeight: 600,
                                         background: `rgba(${result.ats_level === 'High' ? '16, 185, 129' : result.ats_level === 'Medium' ? '245, 158, 11' : '239, 68, 68'},0.1)`,
@@ -189,33 +234,101 @@ export default function ResumePage() {
                                     }}>
                                         ATS: {result.ats_level || 'Medium'}
                                     </span>
-                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{result.word_count} words</span>
-                                </div>
-                                <div>
-                                    {result.section_scores && Object.keys(result.section_scores).length > 0 ? (
-                                        <>
-                                            <SectionBar label="Format & Structure" score={result.section_scores.format || 0} max={20} />
-                                            <SectionBar label="Keywords & ATS" score={result.section_scores.keywords || 0} max={25} />
-                                            <SectionBar label="Work Experience" score={result.section_scores.experience || 0} max={25} />
-                                            <SectionBar label="Skills" score={result.section_scores.skills || 0} max={20} />
-                                            <SectionBar label="Education" score={result.section_scores.education || 0} max={10} />
-                                        </>
-                                    ) : (
-                                        <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>See detailed analysis below for section breakdown.</p>
+                                    {result.word_count > 0 && (
+                                        <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{result.word_count} words</span>
                                     )}
                                 </div>
+                                {result.ats_reason && (
+                                    <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginBottom: '0.75rem', fontStyle: 'italic' }}>{result.ats_reason}</p>
+                                )}
+                                {result.category_scores ? (
+                                    <div>
+                                        <CategoryBar label="Skills Match" score={result.category_scores.skills_match || 0} />
+                                        <CategoryBar label="Project Impact" score={result.category_scores.project_impact || 0} />
+                                        <CategoryBar label="Clarity & Formatting" score={result.category_scores.clarity_formatting || 0} />
+                                    </div>
+                                ) : result.section_scores && Object.keys(result.section_scores).length > 0 ? (
+                                    <div>
+                                        <SectionBar label="Format & Structure" score={result.section_scores.format || 0} max={20} />
+                                        <SectionBar label="Keywords & ATS" score={result.section_scores.keywords || 0} max={25} />
+                                        <SectionBar label="Work Experience" score={result.section_scores.experience || 0} max={25} />
+                                        <SectionBar label="Skills" score={result.section_scores.skills || 0} max={20} />
+                                        <SectionBar label="Education" score={result.section_scores.education || 0} max={10} />
+                                    </div>
+                                ) : (
+                                    <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>See detailed analysis below for section breakdown.</p>
+                                )}
                             </div>
                         </div>
 
-                        
-                        <div className="glass-card" style={{ padding: '1.75rem' }}>
-                            <h3 style={{ color: 'var(--primary)', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <BarChart3 size={18} /> Detailed Analysis
-                            </h3>
-                            <div className="markdown-content" style={{ whiteSpace: 'pre-wrap', color: 'var(--text-primary)', fontSize: '0.9rem', lineHeight: 1.7 }}>
-                                {result.analysis}
+                        {/* Verdict */}
+                        {result.verdict && (
+                            <div className="glass-card" style={{ padding: '1.25rem 1.5rem', marginBottom: '1.25rem', borderLeft: '3px solid var(--primary)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: '0.4rem' }}>
+                                    <Target size={15} color="var(--primary)" />
+                                    <span style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '0.85rem' }}>Verdict</span>
+                                </div>
+                                <p style={{ color: 'var(--text-primary)', fontSize: '0.9rem', lineHeight: 1.65 }}>{result.verdict}</p>
                             </div>
-                        </div>
+                        )}
+
+                        {/* Strengths + Gaps */}
+                        {(result.strengths?.length > 0 || result.skill_gaps?.length > 0 || result.missing_keywords?.length > 0) && (
+                            <div className="glass-card" style={{ padding: '1.5rem', marginBottom: '1.25rem' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+                                    {result.strengths?.length > 0 && (
+                                        <div>
+                                            <h3 style={{ color: 'var(--success)', fontWeight: 700, marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.95rem' }}>
+                                                <TrendingUp size={16} /> What's Working
+                                            </h3>
+                                            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                                {result.strengths.map((s, i) => (
+                                                    <li key={i} style={{ color: 'var(--text-primary)', fontSize: '0.85rem', lineHeight: 1.55, paddingLeft: '1.1rem', position: 'relative' }}>
+                                                        <span style={{ position: 'absolute', left: 0, color: 'var(--success)' }}>•</span>{s}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                    {result.skill_gaps?.length > 0 && (
+                                        <div>
+                                            <h3 style={{ color: 'var(--danger)', fontWeight: 700, marginBottom: '0.75rem', fontSize: '0.95rem' }}>Skill Gaps</h3>
+                                            <BadgeList items={result.skill_gaps} variant="gap" />
+                                        </div>
+                                    )}
+                                </div>
+                                {result.missing_keywords?.length > 0 && (
+                                    <div style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-subtle)' }}>
+                                        <h3 style={{ color: 'var(--info)', fontWeight: 700, marginBottom: '0.75rem', fontSize: '0.9rem' }}>Missing ATS Keywords</h3>
+                                        <BadgeList items={result.missing_keywords} variant="keyword" />
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Bullet rewrites */}
+                        {result.bullet_rewrites?.length > 0 && (
+                            <div className="glass-card" style={{ padding: '1.5rem', marginBottom: '1.25rem' }}>
+                                <h3 style={{ color: 'var(--primary)', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+                                    <RefreshCw size={17} /> Bullet-Point Upgrades
+                                </h3>
+                                {result.bullet_rewrites.map((item, i) => (
+                                    <BulletRewrite key={i} item={item} index={i} />
+                                ))}
+                            </div>
+                        )}
+
+                        {/* Summary / detailed analysis */}
+                        {result.analysis && (
+                            <div className="glass-card" style={{ padding: '1.75rem' }}>
+                                <h3 style={{ color: 'var(--primary)', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+                                    <BarChart3 size={18} /> {result.category_scores ? 'Analysis Summary' : 'Detailed Analysis'}
+                                </h3>
+                                <div className="markdown-content" style={{ whiteSpace: 'pre-wrap', color: 'var(--text-primary)', fontSize: '0.9rem', lineHeight: 1.7 }}>
+                                    {result.analysis}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>

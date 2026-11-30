@@ -1,7 +1,7 @@
 import re
 import io
 import logging
-from groq_client import analyze_resume_with_groq
+from groq_client import analyze_resume_with_groq, analyze_resume_structured
 
 logger = logging.getLogger("aura.resume_analyzer")
 
@@ -98,6 +98,33 @@ def analyze_resume(resume_text: str = None, file_content: bytes = None, filename
     # Bounded text to protect LLM context
     bounded_text = resume_text.strip()[:MAX_RESUME_TEXT_CHARS]
 
+    # Primary path: strict JSON schema from the model
+    structured = analyze_resume_structured(bounded_text)
+    if structured:
+        overall_score = structured["overall_score"]
+        section_scores = structured["section_scores"]
+        # Only keep legacy keys that carry non-zero data for the old UI
+        section_scores = {k: v for k, v in section_scores.items() if v > 0}
+        ats_level = structured["ats_compatibility"]
+
+        return {
+            "score": overall_score,
+            "overall_score": overall_score,
+            "category_scores": structured["category_scores"],
+            "section_scores": section_scores,
+            "strengths": structured["strengths"],
+            "skill_gaps": structured["skill_gaps"],
+            "bullet_rewrites": structured["bullet_rewrites"],
+            "missing_keywords": structured["missing_keywords"],
+            "ats_level": ats_level,
+            "ats_reason": structured["ats_reason"],
+            "verdict": structured["verdict"],
+            "analysis": structured["analysis_summary"],
+            "word_count": len(bounded_text.split()),
+            "char_count": len(bounded_text)
+        }
+
+    # Fallback path: legacy free-text analysis + regex extraction
     analysis = analyze_resume_with_groq(bounded_text)
     if not analysis:
         return {
@@ -113,6 +140,7 @@ def analyze_resume(resume_text: str = None, file_content: bytes = None, filename
 
     return {
         "score": overall_score,
+        "overall_score": overall_score,
         "section_scores": section_scores,
         "analysis": analysis,
         "ats_level": ats_level,

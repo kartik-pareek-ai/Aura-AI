@@ -136,9 +136,9 @@ export const auraApi = {
         }
     },
 
-    startInterview: (role, level) => call('/interview/start', {
+    startInterview: (role, level, focusArea = '') => call('/interview/start', {
         method: 'POST',
-        body: JSON.stringify({ role, level }),
+        body: JSON.stringify({ role, level, focus_area: focusArea }),
     }),
 
     submitAnswer: (interviewId, answer) => call('/interview/answer', {
@@ -151,6 +151,11 @@ export const auraApi = {
     getRoadmap: (careerId, semester, skills) => call('/roadmap', {
         method: 'POST',
         body: JSON.stringify({ career_role: careerId, current_semester: semester, known_skills: skills }),
+    }),
+
+    getRoadmapPlan: (careerId, totalWeeks = 12, focusArea = '') => call('/roadmap/plan', {
+        method: 'POST',
+        body: JSON.stringify({ career_role: careerId, total_weeks: totalWeeks, focus_area: focusArea }),
     }),
 
     getRecommendations: (role, semester, skills) => call('/recommendations', {

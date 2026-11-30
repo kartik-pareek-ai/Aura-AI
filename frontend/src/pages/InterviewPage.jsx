@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target } from 'lucide-react'
+import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target, ListChecks, AlertTriangle } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
 
 const CAREER_FIELDS = [
@@ -29,13 +29,16 @@ export default function InterviewPage() {
     const [phase, setPhase] = useState('setup') 
     const [role, setRole] = useState('Software Engineer')
     const [level, setLevel] = useState('Fresher (0-1 yr)')
+    const [focusArea, setFocusArea] = useState('')
     const [interviewId, setInterviewId] = useState(null)
     const [currentQ, setCurrentQ] = useState('')
+    const [qMeta, setQMeta] = useState({})
     const [qNum, setQNum] = useState(1)
     const [totalQ, setTotalQ] = useState(8)
     const [answer, setAnswer] = useState('')
     const [loading, setLoading] = useState(false)
     const [feedback, setFeedback] = useState(null)
+    const [feedbackStructured, setFeedbackStructured] = useState(null)
     const [history, setHistory] = useState([])
     const [summary, setSummary] = useState(null)
     const [error, setError] = useState('')
@@ -43,14 +46,16 @@ export default function InterviewPage() {
     const startInterview = async () => {
         setLoading(true); setError('')
         try {
-            const data = await auraApi.startInterview(role, level.split(' ')[0])
+            const data = await auraApi.startInterview(role, level.split(' ')[0], focusArea.trim())
             setInterviewId(data.interview_id)
             setCurrentQ(data.question || '')
             setQNum(data.question_num || 1)
             setTotalQ(data.total_questions || 8)
+            setQMeta({ type: data.question_type || '', focus: data.focus_area || '' })
             setPhase('interview')
             setHistory([])
             setFeedback(null)
+            setFeedbackStructured(null)
         } catch (err) {
             setError(err.message || 'Could not reach the server. Check your connection and try again.')
         }
@@ -58,13 +63,19 @@ export default function InterviewPage() {
     }
 
     const submitAnswer = async () => {
-        if (!answer.trim()) return
+        const trimmed = answer.trim()
+        if (!trimmed) return
+        if (trimmed.length < 20) {
+            setError('Answer too short — give at least 2-4 sentences so the AI can evaluate it properly.')
+            return
+        }
         setLoading(true); setError('')
         try {
-            const data = await auraApi.submitAnswer(interviewId, answer)
-            const entry = { question: currentQ, answer, feedback: data.feedback, score: data.score, qNum }
+            const data = await auraApi.submitAnswer(interviewId, trimmed)
+            const entry = { question: currentQ, answer: trimmed, feedback: data.feedback, score: data.score, qNum }
             setHistory(prev => [...prev, entry])
             setFeedback({ text: data.feedback, score: data.score })
+            setFeedbackStructured(data.structured_feedback || null)
             setAnswer('')
 
             if (data.completed && data.summary) {
@@ -73,7 +84,7 @@ export default function InterviewPage() {
             } else if (data.question) {
                 setCurrentQ(data.question)
                 setQNum(data.question_num || (qNum + 1))
-                setFeedback(null)
+                setQMeta({ type: data.question_type || '', focus: data.focus_area || '' })
             }
         } catch (err) {
             setError(err.message || 'Answer submit mein error. Try again!')
@@ -138,6 +149,23 @@ export default function InterviewPage() {
                         </div>
                     </div>
 
+                    <div style={{ marginBottom: '1.25rem' }}>
+                        <label style={{ color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: 600, display: 'block', marginBottom: '0.5rem' }}>
+                            Focus Area <span style={{ color: 'var(--text-dim)', fontWeight: 400 }}>(optional)</span>
+                        </label>
+                        <input
+                            value={focusArea}
+                            onChange={e => setFocusArea(e.target.value.slice(0, 120))}
+                            placeholder="e.g. system design, DSA, behavioral, React performance…"
+                            style={{
+                                width: '100%', padding: '0.7rem 1rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
+                                borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.9rem', fontFamily: 'Figtree, sans-serif', outline: 'none'
+                            }} />
+                        <p style={{ color: 'var(--text-dim)', fontSize: '0.75rem', marginTop: '0.35rem' }}>
+                            The interviewer will probe this area and adapt follow-ups to your weak spots.
+                        </p>
+                    </div>
+
                     {error && (
                         <div style={{ padding: '0.7rem 1rem', borderRadius: 10, background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', marginBottom: '1rem' }}>
                             <p style={{ color: '#eda894', fontSize: '0.85rem' }}>{error}</p>
@@ -175,8 +203,20 @@ export default function InterviewPage() {
                         <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             <Mic size={18} color="var(--primary)" />
                         </div>
-                        <div>
-                            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: 4 }}>Interviewer</p>
+                        <div style={{ flex: 1 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                                <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Interviewer</p>
+                                {qMeta.type && (
+                                    <span style={{ fontSize: '0.68rem', fontWeight: 600, padding: '2px 8px', borderRadius: 10, background: 'rgba(127,168,201,0.12)', border: '1px solid rgba(127,168,201,0.3)', color: 'var(--info-soft)' }}>
+                                        {qMeta.type.replace('_', ' ')}
+                                    </span>
+                                )}
+                                {qMeta.focus && (
+                                    <span style={{ fontSize: '0.68rem', fontWeight: 600, padding: '2px 8px', borderRadius: 10, background: 'rgba(232,137,47,0.12)', border: '1px solid rgba(232,137,47,0.3)', color: '#f0c084' }}>
+                                        {qMeta.focus}
+                                    </span>
+                                )}
+                            </div>
                             <p style={{ color: 'var(--text-primary)', fontSize: '1.05rem', lineHeight: 1.65, fontWeight: 500 }}>{currentQ}</p>
                         </div>
                     </div>
@@ -186,12 +226,53 @@ export default function InterviewPage() {
                 {feedback && (
                     <div className="glass-card" style={{ padding: '1.25rem', marginBottom: '1.25rem', borderColor: 'var(--border-subtle)', background: 'var(--bg-card)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                            <span style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.85rem' }}>AI Feedback</span>
+                            <span style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.85rem' }}>AI Feedback — previous answer</span>
                             <ScoreBadge score={feedback.score} />
                         </div>
-                        <div className="markdown-content" style={{ fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
-                            {feedback.text}
-                        </div>
+                        {feedbackStructured && (feedbackStructured.strengths?.length > 0 || feedbackStructured.missing?.length > 0 || feedbackStructured.ideal_answer_outline?.length > 0 || feedbackStructured.verdict) ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', fontSize: '0.88rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
+                                {feedbackStructured.strengths?.length > 0 && (
+                                    <div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                                            <CheckCircle size={14} color="var(--success)" />
+                                            <span style={{ fontWeight: 700, color: 'var(--success)', fontSize: '0.8rem' }}>STRENGTHS</span>
+                                        </div>
+                                        <ul style={{ marginLeft: '1.1rem', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                            {feedbackStructured.strengths.map((s, i) => <li key={i}>{s}</li>)}
+                                        </ul>
+                                    </div>
+                                )}
+                                {feedbackStructured.missing?.length > 0 && (
+                                    <div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                                            <AlertTriangle size={14} color="var(--warning)" />
+                                            <span style={{ fontWeight: 700, color: 'var(--warning)', fontSize: '0.8rem' }}>WHAT WAS MISSING</span>
+                                        </div>
+                                        <ul style={{ marginLeft: '1.1rem', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                            {feedbackStructured.missing.map((m, i) => <li key={i}>{m}</li>)}
+                                        </ul>
+                                    </div>
+                                )}
+                                {feedbackStructured.ideal_answer_outline?.length > 0 && (
+                                    <div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                                            <ListChecks size={14} color="var(--info)" />
+                                            <span style={{ fontWeight: 700, color: 'var(--info)', fontSize: '0.8rem' }}>IDEAL ANSWER OUTLINE</span>
+                                        </div>
+                                        <ol style={{ marginLeft: '1.1rem', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                            {feedbackStructured.ideal_answer_outline.map((o, i) => <li key={i}>{o}</li>)}
+                                        </ol>
+                                    </div>
+                                )}
+                                {feedbackStructured.verdict && (
+                                    <p style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>{feedbackStructured.verdict}</p>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="markdown-content" style={{ fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
+                                {feedback.text}
+                            </div>
+                        )}
                     </div>
                 )}
 
@@ -241,16 +322,56 @@ export default function InterviewPage() {
                     <div style={{ fontSize: '1.2rem', fontWeight: 700, color: gradeColor[summary.grade_color], marginBottom: '0.3rem' }}>{summary.grade}</div>
                     <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginBottom: '2rem' }}>{summary.message}</p>
 
-                    <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', marginBottom: '2rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap', marginBottom: '1.5rem' }}>
                         {(summary.scores || []).map((s, i) => <ScoreBadge key={i} score={s} />)}
                     </div>
 
+                    {summary.focus_areas_to_improve?.length > 0 && (
+                        <div style={{ textAlign: 'left', marginBottom: '1.75rem' }}>
+                            <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.6rem' }}>Areas to improve before your next session:</p>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+                                {summary.focus_areas_to_improve.map((t, i) => (
+                                    <span key={i} style={{
+                                        padding: '5px 12px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600,
+                                        background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', color: 'var(--danger-soft)'
+                                    }}>{t.replace(/_/g, ' ')}</span>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {summary.per_question?.length > 0 && (
+                        <details style={{ textAlign: 'left', marginBottom: '1.75rem' }}>
+                            <summary style={{ cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+                                Question-by-question breakdown
+                            </summary>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                                {summary.per_question.map((q, i) => (
+                                    <div key={i} style={{
+                                        border: '1px solid var(--border-subtle)', borderRadius: 12, padding: '0.9rem 1rem',
+                                        background: 'var(--bg-secondary)'
+                                    }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: '0.4rem' }}>
+                                            <p style={{ color: 'var(--text-primary)', fontSize: '0.85rem', fontWeight: 600, lineHeight: 1.5 }}>Q{i + 1}. {q.question}</p>
+                                            <ScoreBadge score={q.score} />
+                                        </div>
+                                        {q.missing?.length > 0 && (
+                                            <p style={{ color: 'var(--text-muted)', fontSize: '0.78rem', lineHeight: 1.5 }}>
+                                                Missing: {q.missing.join(' · ')}
+                                            </p>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </details>
+                    )}
+
                     <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-                        <button onClick={() => { setPhase('setup'); setHistory([]); setFeedback(null) }} className="btn-ghost"
+                        <button onClick={() => { setPhase('setup'); setHistory([]); setFeedback(null); setFeedbackStructured(null); setQMeta({}) }} className="btn-ghost"
                             style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <RotateCcw size={15} />Try Again
                         </button>
-                        <button onClick={() => setPhase('setup')} className="btn-primary"
+                        <button onClick={() => { setPhase('setup'); setHistory([]); setFeedback(null); setFeedbackStructured(null); setQMeta({}) }} className="btn-primary"
                             style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <Target size={15} />New Interview
                         </button>
