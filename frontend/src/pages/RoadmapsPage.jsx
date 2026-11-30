@@ -113,7 +113,7 @@ export default function RoadmapsPage() {
             </div>
 
             {view === 'plan' ? (
-                <MilestonePlan careerRole={selectedRole} />
+                <MilestonePlan key={selectedRole} careerRole={selectedRole} />
             ) : (
             <>
             <div className="flex items-center gap-3 mb-8">

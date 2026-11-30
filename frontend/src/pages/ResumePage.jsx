@@ -273,7 +273,7 @@ export default function ResumePage() {
                         )}
 
                         {/* Strengths + Gaps */}
-                        {(result.strengths?.length > 0 || result.skill_gaps?.length > 0) && (
+                        {(result.strengths?.length > 0 || result.skill_gaps?.length > 0 || result.missing_keywords?.length > 0) && (
                             <div className="glass-card" style={{ padding: '1.5rem', marginBottom: '1.25rem' }}>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
                                     {result.strengths?.length > 0 && (

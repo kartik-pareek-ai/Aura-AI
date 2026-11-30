@@ -16,15 +16,30 @@ def _kb_fallback_plan(career_role: str, total_weeks: int, focus_area: str = "") 
     if not sem_keys:
         return None
 
-    weeks_per_phase = max(1, total_weeks // len(sem_keys))
-    extra = total_weeks % len(sem_keys)
+    # Never emit more phases than requested weeks; merge surplus semesters
+    # into the final phase so the plan always totals exactly total_weeks.
+    n_phases = min(len(sem_keys), total_weeks)
+    buckets = [[] for _ in range(n_phases)]
+    for i, sem_key in enumerate(sem_keys):
+        buckets[min(i * n_phases // len(sem_keys), n_phases - 1)].append(sem_key)
+
+    base_weeks = total_weeks // n_phases
+    extra_weeks = total_weeks % n_phases
     phases = []
     week_counter = 1
 
-    for i, sem_key in enumerate(sem_keys):
-        sem = roadmap[sem_key]
-        topics = sem.get("topics", []) or ["Core concepts"]
-        n_weeks = weeks_per_phase + (1 if i < extra else 0)
+    for i, bucket in enumerate(buckets):
+        merged_topics = []
+        titles = []
+        for sem_key in bucket:
+            sem = roadmap[sem_key]
+            titles.append(sem.get("title", ""))
+            for t in sem.get("topics", []) or ["Core concepts"]:
+                if t not in merged_topics:
+                    merged_topics.append(t)
+        topics = merged_topics or ["Core concepts"]
+
+        n_weeks = base_weeks + (1 if i < extra_weeks else 0)
         weeks = []
         for w in range(n_weeks):
             topic = topics[w % len(topics)]
@@ -39,8 +54,8 @@ def _kb_fallback_plan(career_role: str, total_weeks: int, focus_area: str = "") 
             week_counter += 1
 
         phases.append({
-            "title": sem.get("title", f"Phase {i + 1}"),
-            "summary": f"{career.get('title', career_role)} — {sem.get('title', '')}".strip(" —"),
+            "title": titles[0] if len(titles) == 1 else f"{titles[0]} +{len(titles) - 1} more",
+            "summary": f"{career.get('title', career_role)} — {' / '.join(t for t in titles if t)}".strip(" —"),
             "weeks": weeks,
         })
 

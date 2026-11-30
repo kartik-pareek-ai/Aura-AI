@@ -80,11 +80,9 @@ function PhaseCard({ phase, index, defaultOpen }) {
                 }}>{phase.weeks?.length || 0} weeks</span>
                 <ChevronDown size={16} color="var(--text-muted)" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease', flexShrink: 0 }} />
             </button>
-            {open && (
-                <div style={{ padding: '0 1.25rem 1.25rem', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {(phase.weeks || []).map(w => <WeekRow key={w.week} week={w} />)}
-                </div>
-            )}
+            <div className={open ? 'mp-weeks' : 'mp-weeks mp-weeks-hidden'}>
+                {(phase.weeks || []).map(w => <WeekRow key={w.week} week={w} />)}
+            </div>
         </div>
     )
 }
@@ -198,6 +196,14 @@ export default function MilestonePlan({ careerRole }) {
                     </p>
                 </div>
             )}
+
+            <style>{`
+                .mp-weeks { padding: 0 1.25rem 1.25rem; display: flex; flex-direction: column; gap: 10px; }
+                .mp-weeks-hidden { display: none; }
+                @media print { .mp-weeks-hidden { display: flex !important; } }
+                @keyframes spin { to { transform: rotate(360deg); } }
+                @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+            `}</style>
         </div>
     )
 }

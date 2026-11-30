@@ -85,8 +85,6 @@ export default function InterviewPage() {
                 setCurrentQ(data.question)
                 setQNum(data.question_num || (qNum + 1))
                 setQMeta({ type: data.question_type || '', focus: data.focus_area || '' })
-                setFeedback(null)
-                setFeedbackStructured(null)
             }
         } catch (err) {
             setError(err.message || 'Answer submit mein error. Try again!')
@@ -228,7 +226,7 @@ export default function InterviewPage() {
                 {feedback && (
                     <div className="glass-card" style={{ padding: '1.25rem', marginBottom: '1.25rem', borderColor: 'var(--border-subtle)', background: 'var(--bg-card)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                            <span style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.85rem' }}>AI Feedback</span>
+                            <span style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.85rem' }}>AI Feedback — previous answer</span>
                             <ScoreBadge score={feedback.score} />
                         </div>
                         {feedbackStructured ? (

@@ -116,8 +116,20 @@ def evaluate_answer(session: dict, user_answer: str) -> dict:
         focus_area=session.get("focus_area", "")
     )
 
-    if isinstance(eval_result, dict) and eval_result.get("score") is not None:
-        score = max(1, min(10, int(eval_result.get("score", 6))))
+    def _valid_eval(ev):
+        if not isinstance(ev, dict):
+            return False
+        try:
+            float(ev.get("score"))
+        except (TypeError, ValueError):
+            return False
+        for key in ("strengths", "missing", "ideal_answer_outline"):
+            if ev.get(key) is not None and not isinstance(ev.get(key), list):
+                return False
+        return True
+
+    if _valid_eval(eval_result):
+        score = max(1, min(10, int(float(eval_result.get("score", 6)))))
         feedback_text = _format_structured_feedback(eval_result)
         structured_feedback = {
             "score": score,

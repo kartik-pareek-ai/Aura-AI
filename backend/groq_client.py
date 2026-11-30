@@ -387,8 +387,11 @@ def ask_groq_json(user_message: str, system_prompt: str, max_tokens: int = 2000,
 
 def _clamp_score(value, lo=0, hi=100) -> int:
     try:
-        return max(lo, min(hi, int(round(float(value)))))
-    except (TypeError, ValueError):
+        f = float(value)
+        if f != f or f in (float("inf"), float("-inf")):  # NaN / Infinity
+            return lo
+        return max(lo, min(hi, int(round(f))))
+    except (TypeError, ValueError, OverflowError):
         return lo
 
 
@@ -425,8 +428,8 @@ def sanitize_resume_analysis(raw: dict) -> dict:
         return out
 
     sec = raw.get("section_scores") if isinstance(raw.get("section_scores"), dict) else {}
-    section_scores = {k: _clamp_score(sec.get(k, 0), 0, 25) for k in
-                      ("format", "keywords", "experience", "skills", "education")}
+    section_max = {"format": 20, "keywords": 25, "experience": 25, "skills": 20, "education": 10}
+    section_scores = {k: _clamp_score(sec.get(k, 0), 0, section_max[k]) for k in section_max}
 
     ats = str(raw.get("ats_compatibility", "Medium")).strip().capitalize()
     if ats not in ("High", "Medium", "Low"):
@@ -552,9 +555,15 @@ def generate_structured_roadmap(career_role: str, total_weeks: int = 12,
 
     if not phases:
         return None
+
+    retained_weeks = sum(len(p["weeks"]) for p in phases)
+    if retained_weeks != total_weeks:
+        logger.warning(f"Roadmap plan week mismatch: requested {total_weeks}, got {retained_weeks}; rejecting.")
+        return None
+
     return {
         "career_role": str(raw.get("career_role", career_role))[:80],
-        "total_weeks": sum(len(p["weeks"]) for p in phases),
+        "total_weeks": retained_weeks,
         "phases": phases,
     }
 
