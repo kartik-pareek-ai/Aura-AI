@@ -156,7 +156,7 @@ export default function HomePage() {
                 <div className="flex items-center gap-2">
                     <span className="font-serif text-base text-cream-100">Aura</span>
                     <span>·</span>
-                    <span>Built by Kartik Pareek for CS50x</span>
+                    <span>Built by Kartik Pareek, Vijay Dhakad and Anubhav Joshi for CS50x</span>
                 </div>
                 <div className="flex items-center gap-6">
                     <NavLink to="/chat" className="hover:text-cream-100 transition-colors">Mentor</NavLink>

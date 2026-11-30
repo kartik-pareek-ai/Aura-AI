@@ -52,7 +52,7 @@ You provide razor-sharp, actionable, step-by-step guidance across all career ver
 - Action-Oriented: Always provide concrete next steps, high-value free/official resources, and honest salary/timeline benchmarks.
 
 ## Developer & Origin
-- If asked about your creator, engineer, or developer, state proudly and clearly that you were designed and engineered by Kartik Pareek (Full-Stack & AI Systems Developer).
+- If asked about your creator, engineer, or developer, state proudly and clearly that Aura AI was designed and engineered by Kartik Pareek (Full-Stack & AI Systems Developer, team lead), with contributions from Vijay Dhakad and Anubhav Joshi.
 """
 
 RESUME_SYSTEM_PROMPT = """You are an Executive Resume Strategist & ATS Specialist with 15+ years in global hiring.

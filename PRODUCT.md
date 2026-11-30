@@ -6,7 +6,7 @@ web
 
 ## Users
 
-Primary: students in India — college students and early-career professionals preparing for their first or next role. Many interact in Hindi, Hinglish, or English, often with typos and abbreviations. Secondary: the project doubles as a CS50x 2026 portfolio piece for its author, Kartik Pareek, so clarity for technical reviewers matters alongside student usability.
+Primary: students in India — college students and early-career professionals preparing for their first or next role. Many interact in Hindi, Hinglish, or English, often with typos and abbreviations. Secondary: the project doubles as a CS50x 2026 portfolio piece for its team, led by Kartik Pareek, so clarity for technical reviewers matters alongside student usability.
 
 ## Product Purpose
 
@@ -34,7 +34,7 @@ A single stateless session carries the student's profile across seven distinct c
 
 ## Brand Commitments
 
-- Name: **Aura AI**. Author: Kartik Pareek. Built for CS50x 2026.
+- Name: **Aura AI**. Team: Kartik Pareek (lead), Vijay Dhakad, Anubhav Joshi. Built for CS50x 2026.
 - The incumbent visual identity — dark glassmorphism theme, Inter / Space Grotesk / Syne type — is the current implementation, not a confirmed binding constraint. It may be preserved, expanded, or replaced by later design work.
 
 ## Evidence on Hand

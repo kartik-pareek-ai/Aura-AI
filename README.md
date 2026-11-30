@@ -6,7 +6,7 @@
 
 **Video Demo:** https://youtu.be/aQhjyn44JDw
 
-**Author:** Kartik Pareek · Jaipur, India · CS50x 2026
+**Built by:** Kartik Pareek (team lead), Vijay Dhakad, and Anubhav Joshi · Jaipur, India · CS50x 2026
 
 ---
 
@@ -57,7 +57,7 @@ React SPA (Vite + Tailwind)  ──REST/JSON──▶  Flask API (stateless)  �
 
 ```bash
 # 1. Backend
-git clone https://github.com/kartikkparik/Aura-AI.git && cd Aura-AI/backend
+git clone https://github.com/kartik-pareek-ai/Aura-AI.git && cd Aura-AI/backend
 cp .env.example .env        # then set GROQ_API_KEY and SECRET_KEY
 pip install -r requirements.txt
 python app.py               # → http://localhost:5000
@@ -90,9 +90,10 @@ On Windows, `start.bat` runs both servers automatically.
 
 ## Acknowledgements
 
-Built with Flask, React, Vite, Tailwind CSS, and the Groq API. Created by Kartik Pareek for CS50x 2026.
+Built with Flask, React, Vite, Tailwind CSS, and the Groq API. Aura AI was created as a team project for CS50x 2026: Kartik Pareek led the architecture and overall build, with contributions from Vijay Dhakad and Anubhav Joshi.
 
 ## Contributors
 
-- [vijaydhakad9](https://github.com/vijaydhakad9)
-- [AnavJoshi](https://github.com/AnavJoshi)
+- Kartik Pareek — team lead · [kartik-pareek-ai](https://github.com/kartik-pareek-ai)
+- Vijay Dhakad — contributor · [vijaydhakad9](https://github.com/vijaydhakad9)
+- Anubhav Joshi — contributor · [AnavJoshi](https://github.com/AnavJoshi)
