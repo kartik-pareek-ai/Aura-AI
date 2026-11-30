@@ -110,6 +110,103 @@ Ask clear, industry-relevant questions (technical, behavioral, situational).
 For evaluations: Score 1-10, detail strong points, pinpoint gaps, and provide a model answer framework.
 """
 
+RESUME_JSON_SYSTEM_PROMPT = """You are an Executive Resume Strategist & ATS Specialist with 15+ years in global hiring.
+Analyze the candidate's resume and respond with ONLY a single valid JSON object — no markdown, no commentary, no code fences.
+
+Required JSON schema (all fields mandatory):
+{
+  "overall_score": <integer 0-100>,
+  "category_scores": {
+    "skills_match": <integer 0-100>,
+    "project_impact": <integer 0-100>,
+    "clarity_formatting": <integer 0-100>
+  },
+  "section_scores": {
+    "format": <integer 0-20>,
+    "keywords": <integer 0-25>,
+    "experience": <integer 0-25>,
+    "skills": <integer 0-20>,
+    "education": <integer 0-10>
+  },
+  "strengths": ["<3-5 specific strengths>"],
+  "skill_gaps": ["<missing or under-evidenced skills>"],
+  "bullet_rewrites": [
+    {"original": "<weak bullet as written>", "improved": "<rewritten bullet with action verb + quantified result>"}
+  ],
+  "missing_keywords": ["<high-demand ATS keywords to add>"],
+  "ats_compatibility": "High|Medium|Low",
+  "ats_reason": "<one sentence>",
+  "verdict": "<2-3 sentence summary + top priority action>",
+  "analysis_summary": "<concise paragraph overview of the resume>"
+}
+
+Rules:
+- Scores must be integers within their stated ranges.
+- bullet_rewrites must contain 3-6 entries; quote the original bullet verbatim (trimmed) and rewrite it to be ATS-optimized with metrics where the original lacks them.
+- skill_gaps and missing_keywords must be concrete skill/keyword names, not advice sentences.
+- If the resume lacks a section (e.g. no projects), reflect that honestly in scores and skill_gaps rather than inventing content.
+"""
+
+INTERVIEW_JSON_SYSTEM_PROMPT = """You are a Principal Mock Interviewer running an adaptive multi-round interview.
+Respond with ONLY a single valid JSON object — no markdown, no commentary, no code fences.
+
+For QUESTION generation, use this schema:
+{
+  "question": "<one clear interview question>",
+  "question_type": "technical|behavioral|situational|role_specific",
+  "focus_area": "<the skill or competency this question probes>",
+  "rationale": "<one sentence on why this question now>"
+}
+
+For ANSWER EVALUATION, use this schema:
+{
+  "score": <integer 1-10>,
+  "strengths": ["<what the answer did well>"],
+  "missing": ["<what was absent, vague, or incorrect>"],
+  "ideal_answer_outline": ["<step-by-step outline of an ideal answer>"],
+  "verdict": "<one sentence overall assessment>",
+  "weakness_tags": ["<short tags like 'quantification', 'star_structure', 'depth'> so later questions can probe weak areas"]
+}
+
+Adaptivity rules:
+- If prior answers were weak on a topic, ask a follow-up that probes that weakness more directly.
+- If an answer was strong, you may advance to a new competency or ask a harder variant.
+- Never repeat a previously asked question verbatim.
+- Keep questions answerable in 1-3 minutes of speaking.
+"""
+
+ROADMAP_JSON_SYSTEM_PROMPT = """You are a senior career curriculum designer. Build a milestone-driven learning roadmap.
+Respond with ONLY a single valid JSON object — no markdown, no commentary, no code fences.
+
+Required JSON schema:
+{
+  "career_role": "<role title>",
+  "total_weeks": <integer>,
+  "phases": [
+    {
+      "title": "<phase name>",
+      "summary": "<1-2 sentence phase goal>",
+      "weeks": [
+        {
+          "week": <integer, sequential across the whole plan>,
+          "focus": "<weekly focus>",
+          "topics": ["<2-4 topics to study>"],
+          "build_task": "<one concrete hands-on task or mini-project>",
+          "checkpoint": "<a verifiable milestone proving the week was completed>"
+        }
+      ]
+    }
+  ]
+}
+
+Rules:
+- Exactly match the requested total_weeks; week numbers must be sequential starting at 1 with no gaps or duplicates.
+- Group weeks into 3-6 coherent phases ordered foundation -> intermediate -> advanced -> portfolio.
+- Every week must have at least one build_task and one concrete, checkable checkpoint (e.g. "push repo with X", "explain Y concept in own words", "solve Z problems").
+- Prefer free, official resources and realistic weekly effort for a student.
+- Tailor depth to the candidate's stated focus/experience level when provided.
+"""
+
 
 def _get_groq_client():
     if not GROQ_API_KEY:
@@ -244,6 +341,222 @@ def evaluate_interview_answer(question: str, answer: str, role: str, level: str)
         max_tokens=600,
         temperature=0.4
     )
+
+
+def extract_json_block(text: str):
+    """Safely extract the first JSON object/array from possibly noisy model output."""
+    if not text:
+        return None
+    text = text.strip()
+    # Strip markdown code fences if present
+    fence = re.search(r'```(?:json)?\s*(.*?)```', text, re.DOTALL)
+    candidate = fence.group(1).strip() if fence else text
+    try:
+        return json.loads(candidate)
+    except Exception:
+        pass
+    # Fall back to the outermost {...} or [...] span
+    for open_ch, close_ch in (("{", "}"), ("[", "]")):
+        start = candidate.find(open_ch)
+        end = candidate.rfind(close_ch)
+        if start != -1 and end > start:
+            try:
+                return json.loads(candidate[start:end + 1])
+            except Exception:
+                continue
+    return None
+
+
+def ask_groq_json(user_message: str, system_prompt: str, max_tokens: int = 2000,
+                  temperature: float = 0.4, required_type=(dict, list)) -> dict | list | None:
+    """Call Groq and parse the response as JSON with validation."""
+    response = ask_groq(
+        user_message=user_message,
+        system_override=system_prompt,
+        max_tokens=max_tokens,
+        temperature=temperature
+    )
+    if not response:
+        return None
+    parsed = extract_json_block(response)
+    if parsed is not None and isinstance(parsed, required_type):
+        return parsed
+    logger.warning("Groq returned malformed JSON; discarding structured payload.")
+    return None
+
+
+def _clamp_score(value, lo=0, hi=100) -> int:
+    try:
+        return max(lo, min(hi, int(round(float(value)))))
+    except (TypeError, ValueError):
+        return lo
+
+
+def sanitize_resume_analysis(raw: dict) -> dict:
+    """Validate and normalize the structured resume payload; guarantees safe field types."""
+    if not isinstance(raw, dict):
+        return None
+
+    overall = _clamp_score(raw.get("overall_score", raw.get("score", 0)))
+    cat = raw.get("category_scores") if isinstance(raw.get("category_scores"), dict) else {}
+    category_scores = {
+        "skills_match": _clamp_score(cat.get("skills_match", 0)),
+        "project_impact": _clamp_score(cat.get("project_impact", 0)),
+        "clarity_formatting": _clamp_score(cat.get("clarity_formatting", 0)),
+    }
+
+    def _str_list(value, limit=8, item_len=300):
+        if not isinstance(value, list):
+            return []
+        return [str(v)[:item_len] for v in value[:limit] if str(v).strip()]
+
+    def _rewrites(value):
+        if not isinstance(value, list):
+            return []
+        out = []
+        for item in value[:6]:
+            if isinstance(item, dict) and item.get("original") and item.get("improved"):
+                out.append({
+                    "original": str(item["original"])[:500],
+                    "improved": str(item["improved"])[:500],
+                })
+            elif isinstance(item, str) and len(item) > 20:
+                out.append({"original": item[:250], "improved": ""})
+        return out
+
+    sec = raw.get("section_scores") if isinstance(raw.get("section_scores"), dict) else {}
+    section_scores = {k: _clamp_score(sec.get(k, 0), 0, 25) for k in
+                      ("format", "keywords", "experience", "skills", "education")}
+
+    ats = str(raw.get("ats_compatibility", "Medium")).strip().capitalize()
+    if ats not in ("High", "Medium", "Low"):
+        ats = "Medium"
+
+    return {
+        "overall_score": overall,
+        "category_scores": category_scores,
+        "section_scores": section_scores,
+        "strengths": _str_list(raw.get("strengths")),
+        "skill_gaps": _str_list(raw.get("skill_gaps")),
+        "bullet_rewrites": _rewrites(raw.get("bullet_rewrites")),
+        "missing_keywords": _str_list(raw.get("missing_keywords")),
+        "ats_compatibility": ats,
+        "ats_reason": str(raw.get("ats_reason", ""))[:300],
+        "verdict": str(raw.get("verdict", ""))[:600],
+        "analysis_summary": str(raw.get("analysis_summary", ""))[:2000],
+    }
+
+
+def analyze_resume_structured(resume_text: str) -> dict | None:
+    prompt = f"Analyze the following resume and return the JSON object only:\n\n{resume_text[:4000]}"
+    raw = ask_groq_json(
+        user_message=prompt,
+        system_prompt=RESUME_JSON_SYSTEM_PROMPT,
+        max_tokens=2200,
+        temperature=0.3,
+        required_type=dict,
+    )
+    return sanitize_resume_analysis(raw) if raw else None
+
+
+def generate_interview_question_json(role: str, level: str, question_num: int,
+                                     asked_questions: list = None,
+                                     answer_history: list = None,
+                                     focus_area: str = "") -> dict | None:
+    asked = "\n".join([f"- {str(q)[:120]}" for q in (asked_questions or [])[:6]]) if asked_questions else "None yet"
+
+    history_lines = []
+    for i, item in enumerate((answer_history or [])[-3:], 1):
+        q = str(item.get("question", ""))[:160]
+        fb = item.get("feedback") or {}
+        tags = ", ".join(fb.get("weakness_tags", [])[:4]) if isinstance(fb, dict) else ""
+        history_lines.append(f"Q{i}: {q}\n   Weakness tags: {tags or 'none'}")
+    history_str = "\n".join(history_lines) if history_lines else "No prior answers."
+
+    focus_str = f"Candidate focus area: {str(focus_area)[:120]}\n" if focus_area else ""
+    prompt = (
+        f"Role: {str(role)[:60]} | Level: {str(level)[:30]}\n"
+        f"Question #{question_num}\n{focus_str}"
+        f"Previously Asked:\n{asked}\n"
+        f"Recent Answer Weaknesses:\n{history_str}\n\n"
+        "Generate the next adaptive interview question as JSON."
+    )
+    return ask_groq_json(
+        user_message=prompt,
+        system_prompt=INTERVIEW_JSON_SYSTEM_PROMPT,
+        max_tokens=500,
+        temperature=0.7,
+        required_type=dict,
+    )
+
+
+def evaluate_interview_answer_json(question: str, answer: str, role: str, level: str,
+                                   focus_area: str = "") -> dict | None:
+    prompt = (
+        f"Role: {str(role)[:60]} | Level: {str(level)[:30]}\n"
+        f"{f'Focus area: {str(focus_area)[:120]}' if focus_area else ''}\n\n"
+        f"Question: {str(question)[:300]}\nCandidate Answer: {str(answer)[:1500]}\n\n"
+        "Evaluate this answer and return the JSON evaluation object only."
+    )
+    return ask_groq_json(
+        user_message=prompt,
+        system_prompt=INTERVIEW_JSON_SYSTEM_PROMPT,
+        max_tokens=900,
+        temperature=0.3,
+        required_type=dict,
+    )
+
+
+def generate_structured_roadmap(career_role: str, total_weeks: int = 12,
+                                focus_area: str = "") -> dict | list | None:
+    prompt = (
+        f"Career role: {str(career_role)[:80]}\n"
+        f"Total weeks available: {int(total_weeks)}\n"
+        f"{f'Candidate focus: {str(focus_area)[:160]}' if focus_area else ''}\n\n"
+        "Generate the milestone-driven roadmap JSON."
+    )
+    raw = ask_groq_json(
+        user_message=prompt,
+        system_prompt=ROADMAP_JSON_SYSTEM_PROMPT,
+        max_tokens=3000,
+        temperature=0.5,
+        required_type=dict,
+    )
+    if not isinstance(raw, dict) or not isinstance(raw.get("phases"), list):
+        return None
+
+    # Normalize: clamp weeks, renumber sequentially, enforce shape
+    phases = []
+    week_counter = 1
+    for phase in raw["phases"][:8]:
+        if not isinstance(phase, dict):
+            continue
+        weeks = []
+        for w in (phase.get("weeks") or [])[:16]:
+            if not isinstance(w, dict):
+                continue
+            weeks.append({
+                "week": week_counter,
+                "focus": str(w.get("focus", ""))[:160],
+                "topics": [str(t)[:80] for t in (w.get("topics") or [])[:6] if str(t).strip()],
+                "build_task": str(w.get("build_task", ""))[:240],
+                "checkpoint": str(w.get("checkpoint", ""))[:240],
+            })
+            week_counter += 1
+        if weeks:
+            phases.append({
+                "title": str(phase.get("title", f"Phase {len(phases) + 1}"))[:120],
+                "summary": str(phase.get("summary", ""))[:300],
+                "weeks": weeks,
+            })
+
+    if not phases:
+        return None
+    return {
+        "career_role": str(raw.get("career_role", career_role))[:80],
+        "total_weeks": sum(len(p["weeks"]) for p in phases),
+        "phases": phases,
+    }
 
 
 def build_resume_with_groq(user_data: dict) -> dict | None:

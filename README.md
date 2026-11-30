@@ -22,11 +22,11 @@ No accounts. No sign-up. Conversations live in the browser's `localStorage` and 
 |---|------|--------------|
 | 1 | **Career Mentor** | Conversational mentor with multi-thread history, profiling flow, and profile-aware answers across tech, healthcare, law, civil services, business, and design. |
 | 2 | **Guided Profiling** | Five-step onboarding collects name, semester, skills, career goal, and weekly study hours, then returns an AI evaluation with 30-day actions and a job-readiness timeline. |
-| 3 | **ATS Resume Analyzer** | Upload PDF/DOCX/TXT or paste text → 100-point score across format, keywords, experience, skills, and education, plus ATS rating and improvement notes. |
+| 3 | **ATS Resume Analyzer** | Upload PDF/DOCX/TXT or paste text → structured 100-point score with category breakdowns (skills match, project impact, clarity), skill-gap badges, missing ATS keywords, and before/after bullet rewrites. |
 | 4 | **AI Resume Builder** | Multi-section form generates an ATS-optimized summary, quantified bullets, categorized skills, and keywords as styled HTML + plain text. |
 | 5 | **Document Corrector** | Grammar / professional / rewrite / academic modes for emails, reports, letters; returns corrected text, categorized changes, and an improvement score. |
-| 6 | **Mock Interview Engine** | Role- and level-matched questions, per-answer scoring with feedback, and a final grade card with weakest/strongest breakdown. |
-| 7 | **Roadmaps & Recommendations** | Knowledge-base-driven semester roadmaps, skill-gap analysis, salary ranges, projects, certifications, and prioritized free/paid resources. |
+| 6 | **Mock Interview Engine** | Adaptive role-, level-, and focus-area-matched questions that probe weak spots across turns; structured per-answer feedback (strengths, gaps, ideal outline) and a grade card with per-question breakdown. |
+| 7 | **Roadmaps & Recommendations** | Semester roadmaps plus AI-generated milestone plans — phases of weeks with topics, build tasks, and checkpoints — plus skill-gap analysis, salary ranges, projects, certifications, and prioritized free/paid resources. |
 
 ## Architecture
 

@@ -285,10 +285,13 @@ def create_app():
         prune_stale_interviews()
         data = request.get_json() or {}
         role = str(data.get("role", "Software Engineer"))[:60]
+        if not role.strip():
+            return jsonify({"error": "Role cannot be empty."}), 400
         level = str(data.get("level", "Fresher"))[:30]
+        focus_area = str(data.get("focus_area", ""))[:160]
 
         interview_id = str(uuid.uuid4())
-        session = start_interview_session(role, level)
+        session = start_interview_session(role, level, focus_area)
         interview_sessions[interview_id] = session
         interview_timestamps[interview_id] = time.time()
         result = get_next_question(session)
@@ -319,6 +322,10 @@ def create_app():
         try:
             session = interview_sessions[interview_id]
             result = evaluate_answer(session, answer)
+
+            if result.get("error"):
+                return jsonify(result), 400
+
             interview_timestamps[interview_id] = time.time()
 
             if result.get("completed"):
@@ -358,6 +365,32 @@ def create_app():
         except Exception as e:
             logger.error(f"Roadmap generator error: {e}")
             return jsonify({"error": "Failed to generate roadmap."}), 500
+
+    @app.route("/api/roadmap/plan", methods=["POST"])
+    def get_milestone_plan():
+        if not check_rate_limit("roadmap_plan", max_requests=10, window_seconds=60):
+            return jsonify({"error": "Roadmap generation rate limit reached. Please wait a moment."}), 429
+
+        try:
+            from roadmap_engine.structured_planner import generate_milestone_plan
+            data = request.get_json() or {}
+            career_role = str(data.get("career_role", "data_scientist"))[:60]
+            if not career_role.strip():
+                return jsonify({"error": "career_role cannot be empty."}), 400
+            total_weeks = data.get("total_weeks", 12)
+            try:
+                total_weeks = int(total_weeks)
+            except (TypeError, ValueError):
+                total_weeks = 12
+            focus_area = str(data.get("focus_area", ""))[:160]
+
+            plan = generate_milestone_plan(career_role, total_weeks, focus_area)
+            if plan.get("error"):
+                return jsonify(plan), 404
+            return jsonify(plan)
+        except Exception as e:
+            logger.error(f"Milestone plan error: {e}")
+            return jsonify({"error": "Failed to generate milestone plan."}), 500
 
     @app.route("/api/recommendations", methods=["POST"])
     def get_recommendations():

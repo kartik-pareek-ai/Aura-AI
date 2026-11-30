@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import RoadmapCard from '../components/RoadmapCard.jsx'
 import SkillBadge from '../components/SkillBadge.jsx'
+import MilestonePlan from '../components/MilestonePlan.jsx'
 import { auraApi } from '../api/auraApi.js'
-import { Loader, Download } from 'lucide-react'
+import { Loader, Download, Map, CalendarRange } from 'lucide-react'
 
 const ROLES = [
     { key: 'data_scientist', label: '📊 Data Scientist' },
@@ -20,6 +21,7 @@ export default function RoadmapsPage() {
     const [roadmap, setRoadmap] = useState(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
+    const [view, setView] = useState('semester')
 
     const fetchRoadmap = async (role, sem) => {
         setLoading(true)
@@ -91,6 +93,29 @@ export default function RoadmapsPage() {
             </div>
 
             
+            {/* View toggle */}
+            <div style={{ display: 'flex', gap: 8, marginBottom: '1.5rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 4, maxWidth: 420 }}>
+                {[
+                    { key: 'semester', label: 'Semester Path', icon: <Map size={14} /> },
+                    { key: 'plan', label: 'Milestone Plan', icon: <CalendarRange size={14} /> },
+                ].map(v => (
+                    <button key={v.key} onClick={() => setView(v.key)}
+                        style={{
+                            flex: 1, padding: '0.5rem', borderRadius: 9, border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', fontFamily: 'Figtree, sans-serif',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                            background: view === v.key ? 'var(--primary)' : 'transparent',
+                            color: view === v.key ? '#fff' : 'var(--text-muted)', transition: 'all 0.2s',
+                            boxShadow: view === v.key ? 'var(--shadow-sm)' : 'none'
+                        }}>
+                        {v.icon}{v.label}
+                    </button>
+                ))}
+            </div>
+
+            {view === 'plan' ? (
+                <MilestonePlan careerRole={selectedRole} />
+            ) : (
+            <>
             <div className="flex items-center gap-3 mb-8">
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>Current Semester:</span>
                 <div className="flex gap-1.5">
@@ -225,6 +250,8 @@ export default function RoadmapsPage() {
                         </div>
                     </div>
                 </div>
+            )}
+            </>
             )}
         </div>
     )
