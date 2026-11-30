@@ -492,12 +492,15 @@ def sanitize_jd_analysis(raw: dict) -> dict | None:
     def _str_list(value, limit=10, item_len=200):
         if not isinstance(value, list):
             return []
-        return [str(v)[:item_len] for v in value[:limit] if str(v).strip()]
+        return [str(v)[:item_len] for v in value[:limit] if v is not None and str(v).strip()]
+
+    summary = raw.get("role_fit_summary")
+    summary = summary.strip()[:800] if isinstance(summary, str) else ""
 
     result = {
         "matched_skills": _str_list(raw.get("matched_skills")),
         "missing_jd_requirements": _str_list(raw.get("missing_jd_requirements")),
-        "role_fit_summary": str(raw.get("role_fit_summary", ""))[:800],
+        "role_fit_summary": summary,
         "interview_focus_topics": _str_list(raw.get("interview_focus_topics"), limit=8),
         "priority_actions": _str_list(raw.get("priority_actions"), limit=6),
     }
@@ -509,7 +512,7 @@ def sanitize_jd_analysis(raw: dict) -> dict | None:
 def analyze_jd_alignment(jd_text: str, resume_text: str = "", target_role: str = "") -> dict | None:
     parts = [f"TARGET JOB DESCRIPTION:\n{jd_text[:8000]}"]
     if resume_text:
-        parts.append(f"\nCANDIDATE RESUME:\n{resume_text[:4000]}")
+        parts.append(f"\nCANDIDATE RESUME:\n{resume_text[:12000]}")
     if target_role:
         parts.append(f"\nTARGET ROLE LABEL: {str(target_role)[:80]}")
     parts.append("\nReturn the JSON alignment object only.")
@@ -519,7 +522,7 @@ def analyze_jd_alignment(jd_text: str, resume_text: str = "", target_role: str =
         max_tokens=1400,
         temperature=0.3,
         required_type=dict,
-        max_input_length=14000,
+        max_input_length=22000,
     )
     return sanitize_jd_analysis(raw) if raw else None
 
