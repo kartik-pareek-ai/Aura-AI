@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
-import { Upload, FileText, CheckCircle, AlertCircle, Loader, BarChart3, Zap, TrendingUp, Target, RefreshCw } from 'lucide-react'
+import { Upload, FileText, CheckCircle, AlertCircle, Loader, BarChart3, Zap, TrendingUp, Target, RefreshCw, Briefcase, FileDown, Printer } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
+import { resumeResultToMarkdown, jdAnalysisToMarkdown, downloadMarkdown } from '../utils/exportPlan'
 
 const ScoreRing = ({ score, size = 120 }) => {
     const r = 46
@@ -86,6 +87,10 @@ export default function ResumePage() {
     const [loading, setLoading] = useState(false)
     const [result, setResult] = useState(null)
     const [error, setError] = useState('')
+    const [jdText, setJdText] = useState('')
+    const [jdLoading, setJdLoading] = useState(false)
+    const [jdResult, setJdResult] = useState(null)
+    const [jdError, setJdError] = useState('')
     const fileRef = useRef()
 
     const handleDrop = (e) => {
@@ -112,6 +117,35 @@ export default function ResumePage() {
             setError(e.message || 'Could not reach the server. Check your connection and try again.')
         }
         setLoading(false)
+    }
+
+    const analyzeJd = async () => {
+        const trimmed = jdText.trim()
+        if (trimmed.length < 100) {
+            setJdError('Paste the full job description (at least 100 characters).')
+            return
+        }
+        setJdLoading(true); setJdError(''); setJdResult(null)
+        try {
+            // Attach the pasted resume text when available so alignment is resume-aware
+            const resumeSnippet = mode === 'paste' ? text.trim().slice(0, 12000) : ''
+            const data = await auraApi.analyzeJd({ jdText: trimmed, resumeText: resumeSnippet })
+            if (data.error) setJdError(data.error)
+            else setJdResult(data)
+        } catch (e) {
+            setJdError(e.message || 'Could not reach the server. Check your connection and try again.')
+        }
+        setJdLoading(false)
+    }
+
+    const exportResumePlan = () => {
+        if (!result) return
+        downloadMarkdown(`aura-resume-action-plan-${new Date().toISOString().slice(0, 10)}.md`, resumeResultToMarkdown(result))
+    }
+
+    const exportJdPlan = () => {
+        if (!jdResult) return
+        downloadMarkdown(`aura-jd-alignment-${new Date().toISOString().slice(0, 10)}.md`, jdAnalysisToMarkdown(jdResult))
     }
 
     const atsColor = { High: 'var(--success)', Medium: 'var(--warning)', Low: 'var(--danger)' }
@@ -214,6 +248,91 @@ export default function ResumePage() {
                     </button>
                 </div>
 
+                {/* JD Tailored Analysis */}
+                <div className="glass-card" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '0.75rem' }}>
+                        <Briefcase size={18} color="var(--primary)" />
+                        <h3 style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1rem' }}>Target Job Description</h3>
+                    </div>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginBottom: '1rem' }}>
+                        Paste a JD to get matched/missing skills, a role-fit summary, and interview focus topics.{mode === 'paste' && text.trim().length >= 50 ? ' Your pasted resume text will be included automatically.' : ''}
+                    </p>
+                    <textarea value={jdText} onChange={e => setJdText(e.target.value)}
+                        placeholder="Paste the full job description here (responsibilities, requirements, skills)…"
+                        style={{
+                            width: '100%', minHeight: 140, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
+                            borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem', fontFamily: 'Figtree, sans-serif',
+                            resize: 'vertical', outline: 'none', lineHeight: 1.6
+                        }} />
+
+                    {jdError && (
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: '0.75rem', padding: '0.7rem 1rem', background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', borderRadius: 10 }}>
+                            <AlertCircle size={15} color="#e07b6a" />
+                            <p style={{ color: '#eda894', fontSize: '0.83rem' }}>{jdError}</p>
+                        </div>
+                    )}
+
+                    <button onClick={analyzeJd} disabled={jdLoading}
+                        className="btn-primary no-print" style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.75rem', fontSize: '0.95rem', opacity: jdLoading ? 0.7 : 1 }}>
+                        {jdLoading ? <><Loader size={16} style={{ animation: 'spin 1s linear infinite' }} />Analyzing JD…</> : <><Zap size={16} />Analyze Job Fit</>}
+                    </button>
+
+                    {jdResult && (
+                        <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-subtle)', animation: 'fadeIn 0.4s ease' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: 8 }}>
+                                <h4 style={{ color: 'var(--primary)', fontWeight: 700 }}>JD Alignment Report</h4>
+                                <div className="no-print" style={{ display: 'flex', gap: 8 }}>
+                                    <button onClick={exportJdPlan} className="btn-ghost" style={{ padding: '0.45rem 0.9rem', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                        <FileDown size={13} /> Export .md
+                                    </button>
+                                    <button onClick={() => window.print()} className="btn-ghost" style={{ padding: '0.45rem 0.9rem', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                        <Printer size={13} /> Print / PDF
+                                    </button>
+                                </div>
+                            </div>
+
+                            {jdResult.role_fit_summary && (
+                                <div style={{ padding: '0.85rem 1rem', borderRadius: 10, background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', marginBottom: '1rem' }}>
+                                    <p style={{ color: 'var(--text-primary)', fontSize: '0.88rem', lineHeight: 1.6 }}>{jdResult.role_fit_summary}</p>
+                                </div>
+                            )}
+
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
+                                <div>
+                                    <h5 style={{ color: 'var(--success)', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.6rem' }}>Matched Skills</h5>
+                                    <BadgeList items={jdResult.matched_skills} variant="keyword" />
+                                </div>
+                                <div>
+                                    <h5 style={{ color: 'var(--danger)', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.6rem' }}>Missing Requirements</h5>
+                                    <BadgeList items={jdResult.missing_jd_requirements} variant="gap" />
+                                </div>
+                            </div>
+
+                            {jdResult.interview_focus_topics?.length > 0 && (
+                                <div style={{ marginTop: '1.25rem' }}>
+                                    <h5 style={{ color: 'var(--info)', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.6rem' }}>Interview Focus Topics</h5>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                        {jdResult.interview_focus_topics.map((t, i) => (
+                                            <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: '0.84rem', color: 'var(--text-primary)' }}>
+                                                <Target size={13} color="var(--primary)" style={{ flexShrink: 0, marginTop: 3 }} />{t}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {jdResult.priority_actions?.length > 0 && (
+                                <div style={{ marginTop: '1.25rem' }}>
+                                    <h5 style={{ color: 'var(--warning)', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.6rem' }}>Priority Actions</h5>
+                                    <ol style={{ marginLeft: '1.2rem', display: 'flex', flexDirection: 'column', gap: 6, color: 'var(--text-primary)', fontSize: '0.86rem', lineHeight: 1.55 }}>
+                                        {jdResult.priority_actions.map((a, i) => <li key={i}>{a}</li>)}
+                                    </ol>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+
                 
                 {result && (
                     <div style={{ animation: 'fadeIn 0.5s ease' }}>
@@ -225,6 +344,14 @@ export default function ResumePage() {
                                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Overall Score</span>
                             </div>
                             <div style={{ flex: 1, minWidth: 220 }}>
+                                <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: '0.75rem', flexWrap: 'wrap' }}>
+                                    <button onClick={exportResumePlan} className="btn-ghost" style={{ padding: '0.4rem 0.85rem', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                        <FileDown size={13} /> Export Action Plan (.md)
+                                    </button>
+                                    <button onClick={() => window.print()} className="btn-ghost" style={{ padding: '0.4rem 0.85rem', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                        <Printer size={13} /> Print / Save PDF
+                                    </button>
+                                </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1rem', flexWrap: 'wrap' }}>
                                     <span style={{
                                         padding: '4px 14px', borderRadius: 20, fontSize: '0.8rem', fontWeight: 600,

@@ -237,6 +237,38 @@ def create_app():
             return jsonify({"error": "Failed to generate resume. Please try again."}), 500
 
     # -------------------------------------------------------------------------
+    # Job Description Alignment
+    # -------------------------------------------------------------------------
+    @app.route("/api/jd/analyze", methods=["POST"])
+    def analyze_jd_route():
+        if not check_rate_limit("jd_analyze", max_requests=8, window_seconds=60):
+            return jsonify({"error": "JD analysis rate limit reached. Please wait a moment."}), 429
+
+        data = request.get_json() or {}
+        jd_text = (data.get("jd_text") or "").strip()
+        resume_text = (data.get("resume_text") or "").strip()
+        target_role = (data.get("target_role") or "").strip()[:80]
+
+        if len(jd_text) < 100:
+            return jsonify({"error": "Job description is too short. Paste the full JD (at least 100 characters)."}), 400
+        if len(jd_text) > 8000:
+            return jsonify({"error": "Job description exceeds maximum length (8,000 characters)."}), 400
+        if resume_text and len(resume_text) < 50:
+            return jsonify({"error": "Resume text is too short to compare against the JD."}), 400
+        if len(resume_text) > 12000:
+            resume_text = resume_text[:12000]
+
+        try:
+            from groq_client import analyze_jd_alignment
+            result = analyze_jd_alignment(jd_text[:5000], resume_text, target_role)
+            if not result:
+                return jsonify({"error": "AI analysis service is temporarily busy. Please retry in a few moments."}), 503
+            return jsonify(result)
+        except Exception as e:
+            logger.error(f"JD analysis failure: {e}")
+            return jsonify({"error": "Failed to analyze job description. Please try again."}), 500
+
+    # -------------------------------------------------------------------------
     # Document Corrector
     # -------------------------------------------------------------------------
     @app.route("/api/document/correct", methods=["POST"])

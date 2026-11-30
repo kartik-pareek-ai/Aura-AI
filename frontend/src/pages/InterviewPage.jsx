@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target, ListChecks, AlertTriangle } from 'lucide-react'
+import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target, ListChecks, AlertTriangle, FileDown, Printer } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
+import { interviewSummaryToMarkdown, downloadMarkdown } from '../utils/exportPlan'
 
 const CAREER_FIELDS = [
     'Software Engineer', 'Data Scientist', 'AI/ML Engineer', 'Full Stack Developer',
@@ -365,6 +366,18 @@ export default function InterviewPage() {
                             </div>
                         </details>
                     )}
+
+                    <div className="no-print" style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+                        <button onClick={() => downloadMarkdown(
+                            `aura-interview-report-${new Date().toISOString().slice(0, 10)}.md`,
+                            interviewSummaryToMarkdown(summary, role, level.split(' ')[0])
+                        )} className="btn-ghost" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem' }}>
+                            <FileDown size={15} /> Export Report (.md)
+                        </button>
+                        <button onClick={() => window.print()} className="btn-ghost" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem' }}>
+                            <Printer size={15} /> Print / Save PDF
+                        </button>
+                    </div>
 
                     <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                         <button onClick={() => { setPhase('setup'); setHistory([]); setFeedback(null); setFeedbackStructured(null); setQMeta({}) }} className="btn-ghost"

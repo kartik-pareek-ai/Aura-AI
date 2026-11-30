@@ -207,6 +207,25 @@ Rules:
 - Tailor depth to the candidate's stated focus/experience level when provided.
 """
 
+JD_ANALYSIS_SYSTEM_PROMPT = """You are a technical recruiter and career strategist. Compare a candidate's resume against a target job description and respond with ONLY a single valid JSON object — no markdown, no commentary, no code fences.
+
+Required JSON schema:
+{
+  "matched_skills": ["<skills/qualifications from the JD that the resume evidences>"],
+  "missing_jd_requirements": ["<specific JD requirements absent or weakly evidenced in the resume>"],
+  "role_fit_summary": "<2-3 sentence honest assessment of fit for this specific role>",
+  "interview_focus_topics": ["<4-7 topics the candidate should prepare, derived from the JD gaps and likely interview questions for this role>"],
+  "priority_actions": ["<3-5 concrete next steps to close the biggest gaps before applying>"]
+}
+
+Rules:
+- matched_skills and missing_jd_requirements must be concrete skill/requirement names, not sentences.
+- missing_jd_requirements should prioritize what most affects candidacy.
+- interview_focus_topics must map to the missing requirements — topics to study/rehearse, phrased as topics (e.g. "system design trade-offs", "React hooks pitfalls").
+- If no resume text is provided, infer matches only from what the JD explicitly requires and note that assessment is JD-side only in role_fit_summary.
+- Be honest: do not inflate fit. If the candidate is under-qualified, say so plainly in role_fit_summary.
+"""
+
 
 def _get_groq_client():
     if not GROQ_API_KEY:
@@ -460,6 +479,45 @@ def analyze_resume_structured(resume_text: str) -> dict | None:
         required_type=dict,
     )
     return sanitize_resume_analysis(raw) if raw else None
+
+
+def sanitize_jd_analysis(raw: dict) -> dict | None:
+    """Validate and normalize the JD alignment payload."""
+    if not isinstance(raw, dict):
+        return None
+
+    def _str_list(value, limit=10, item_len=200):
+        if not isinstance(value, list):
+            return []
+        return [str(v)[:item_len] for v in value[:limit] if str(v).strip()]
+
+    result = {
+        "matched_skills": _str_list(raw.get("matched_skills")),
+        "missing_jd_requirements": _str_list(raw.get("missing_jd_requirements")),
+        "role_fit_summary": str(raw.get("role_fit_summary", ""))[:800],
+        "interview_focus_topics": _str_list(raw.get("interview_focus_topics"), limit=8),
+        "priority_actions": _str_list(raw.get("priority_actions"), limit=6),
+    }
+    if not any(result.values()):
+        return None
+    return result
+
+
+def analyze_jd_alignment(jd_text: str, resume_text: str = "", target_role: str = "") -> dict | None:
+    parts = [f"TARGET JOB DESCRIPTION:\n{jd_text[:5000]}"]
+    if resume_text:
+        parts.append(f"\nCANDIDATE RESUME:\n{resume_text[:4000]}")
+    if target_role:
+        parts.append(f"\nTARGET ROLE LABEL: {str(target_role)[:80]}")
+    parts.append("\nReturn the JSON alignment object only.")
+    raw = ask_groq_json(
+        user_message="\n".join(parts),
+        system_prompt=JD_ANALYSIS_SYSTEM_PROMPT,
+        max_tokens=1400,
+        temperature=0.3,
+        required_type=dict,
+    )
+    return sanitize_jd_analysis(raw) if raw else None
 
 
 def generate_interview_question_json(role: str, level: str, question_num: int,
