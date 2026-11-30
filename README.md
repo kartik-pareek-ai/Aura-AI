@@ -91,3 +91,8 @@ On Windows, `start.bat` runs both servers automatically.
 ## Acknowledgements
 
 Built with Flask, React, Vite, Tailwind CSS, and the Groq API. Created by Kartik Pareek for CS50x 2026.
+
+## Contributors
+
+- [vijaydhakad9](https://github.com/vijaydhakad9)
+- [AnavJoshi](https://github.com/AnavJoshi)
