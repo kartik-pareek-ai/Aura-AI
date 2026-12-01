@@ -268,12 +268,17 @@ export function SessionProvider({ children }) {
             const flushStream = () => {
                 flushTimer = null
                 const snapshot = streamedText
-                setConversations(prev => prev.map(c => c.id !== currentId ? c : {
-                    ...c,
-                    messages: c.messages.map(m => m.id === botMsgId
-                        ? { ...m, content: snapshot }
-                        : m)
-                }))
+                setConversations(prev => {
+                    const next = prev.map(c => c.id !== currentId ? c : {
+                        ...c,
+                        messages: c.messages.map(m => m.id === botMsgId
+                            ? { ...m, content: snapshot }
+                            : m)
+                    })
+                    // persist so a mid-stream reload keeps the partial reply
+                    persistConversations(next)
+                    return next
+                })
             }
             const onDelta = (accumulated) => {
                 streamedText = accumulated
