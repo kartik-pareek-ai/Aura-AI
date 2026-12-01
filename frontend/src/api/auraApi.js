@@ -98,6 +98,11 @@ export const auraApi = {
         }
     },
 
+    analyzeJd: ({ jdText, resumeText = '', targetRole = '' }) => call('/jd/analyze', {
+        method: 'POST',
+        body: JSON.stringify({ jd_text: jdText, resume_text: resumeText, target_role: targetRole }),
+    }),
+
     buildResume: (data) => call('/resume/build', {
         method: 'POST',
         body: JSON.stringify(data),

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ChevronDown, Hammer, Flag, BookOpen, Loader, Sparkles, RefreshCw } from 'lucide-react'
+import { ChevronDown, Hammer, Flag, BookOpen, Loader, Sparkles, RefreshCw, FileDown, Printer } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
+import { roadmapPlanToMarkdown, downloadMarkdown } from '../utils/exportPlan'
 
 function WeekRow({ week }) {
     return (
@@ -175,9 +176,20 @@ export default function MilestonePlan({ careerRole }) {
                                 {plan.phases?.length || 0} phases · {plan.generated_by === 'knowledge_base' ? 'curated curriculum' : 'AI-generated'}
                             </p>
                         </div>
-                        <button onClick={generate} disabled={loading} className="btn-ghost" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }}>
-                            <RefreshCw size={13} /> Regenerate
-                        </button>
+                        <div className="no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            <button onClick={generate} disabled={loading} className="btn-ghost" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }}>
+                                <RefreshCw size={13} /> Regenerate
+                            </button>
+                            <button onClick={() => downloadMarkdown(
+                                `aura-${(plan.career_role || 'career').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-plan-${new Date().toISOString().slice(0, 10)}.md`,
+                                roadmapPlanToMarkdown(plan)
+                            )} className="btn-ghost" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                <FileDown size={13} /> Export .md
+                            </button>
+                            <button onClick={() => window.print()} className="btn-ghost" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                <Printer size={13} /> Print / PDF
+                            </button>
+                        </div>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         {(plan.phases || []).map((p, i) => (

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target, ListChecks, AlertTriangle } from 'lucide-react'
+import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target, ListChecks, AlertTriangle, FileDown, Printer } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
+import { interviewSummaryToMarkdown, downloadMarkdown } from '../utils/exportPlan'
 
 const CAREER_FIELDS = [
     'Software Engineer', 'Data Scientist', 'AI/ML Engineer', 'Full Stack Developer',
@@ -340,11 +341,8 @@ export default function InterviewPage() {
                         </div>
                     )}
 
-                    {summary.per_question?.length > 0 && (
-                        <details style={{ textAlign: 'left', marginBottom: '1.75rem' }}>
-                            <summary style={{ cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.75rem' }}>
-                                Question-by-question breakdown
-                            </summary>
+                    {summary.per_question?.length > 0 && (() => {
+                        const breakdown = (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                                 {summary.per_question.map((q, i) => (
                                     <div key={i} style={{
@@ -363,8 +361,35 @@ export default function InterviewPage() {
                                     </div>
                                 ))}
                             </div>
-                        </details>
-                    )}
+                        )
+                        return (
+                            <>
+                                <details style={{ textAlign: 'left', marginBottom: '1.75rem' }}>
+                                    <summary className="no-print" style={{ cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+                                        Question-by-question breakdown
+                                    </summary>
+                                    {breakdown}
+                                </details>
+                                {/* Print-only copy so collapsed disclosures still export fully */}
+                                <div className="print-only" style={{ textAlign: 'left', marginBottom: '1.75rem' }}>
+                                    <p style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>Question-by-question breakdown</p>
+                                    {breakdown}
+                                </div>
+                            </>
+                        )
+                    })()}
+
+                    <div className="no-print" style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+                        <button onClick={() => downloadMarkdown(
+                            `aura-interview-report-${new Date().toISOString().slice(0, 10)}.md`,
+                            interviewSummaryToMarkdown(summary, role, level.split(' ')[0])
+                        )} className="btn-ghost" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem' }}>
+                            <FileDown size={15} /> Export Report (.md)
+                        </button>
+                        <button onClick={() => window.print()} className="btn-ghost" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.85rem' }}>
+                            <Printer size={15} /> Print / Save PDF
+                        </button>
+                    </div>
 
                     <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                         <button onClick={() => { setPhase('setup'); setHistory([]); setFeedback(null); setFeedbackStructured(null); setQMeta({}) }} className="btn-ghost"
