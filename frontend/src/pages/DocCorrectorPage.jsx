@@ -4,6 +4,7 @@ import {
     FileText, Upload, CheckCircle, AlertCircle, Loader, Wand2,
     Copy, ClipboardCheck, ChevronDown, Download, RotateCcw, Diff
 } from 'lucide-react'
+import { SegPill, RiseTitle, MagneticButton, CountUp, SpringBar } from '../components/motion/MotionPrimitives.jsx'
 
 const MODES = [
     { id: 'full', label: 'Full Correction', desc: 'Grammar + Style + Flow + Tone' },
@@ -20,16 +21,15 @@ const DOC_TYPES = [
 const CHANGE_COLORS = { Grammar: '#63b57a', Spelling: '#7fa8c9', Style: '#e8892f', Tone: '#cfa44e', General: '#7d7464' }
 
 const ScoreBar = ({ label, value, max = 100, color }) => {
-    const pct = Math.min((value / max) * 100, 100)
     return (
         <div style={{ marginBottom: '0.6rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 3 }}>
-                <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{label}</span>
-                <span style={{ color, fontWeight: 700 }}>{value}</span>
-            </div>
-            <div style={{ height: 6, borderRadius: 3, background: 'var(--border-subtle)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${pct}%`, borderRadius: 3, background: color, transition: 'width 1s ease' }} />
-            </div>
+            {(label || value != null) && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: 3 }}>
+                    <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{label}</span>
+                    <span style={{ color, fontWeight: 700 }}>{value}</span>
+                </div>
+            )}
+            <SpringBar value={value} max={max} color={color} height={6} style={{ borderRadius: 3 }} />
         </div>
     )
 }
@@ -101,7 +101,8 @@ export default function DocCorrectorPage() {
                         </div>
                     </div>
                     <h1 className="logo-text" style={{ fontSize: '2.2rem', display: 'block', marginBottom: '0.4rem', color: 'var(--text-primary)' }}>
-                        Document <span className="logo-text-ai">Corrector</span>
+                        <RiseTitle text="Document" />{' '}
+                        <RiseTitle text="Corrector" className="logo-text-ai" delay={0.12} />
                     </h1>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
                         AI-powered grammar, style & tone correction — paste text or upload a file
@@ -111,9 +112,8 @@ export default function DocCorrectorPage() {
                 
                 <div className="seg-group mb-8" role="group" aria-label="Input mode" style={{ display: 'flex', margin: '0 auto 1.5rem' }}>
                     {[['paste', 'Paste Text'], ['upload', 'Upload File']].map(([m, lbl]) => (
-                        <button key={m} onClick={() => setInputMode(m)} aria-pressed={inputMode === m}
-                            className={`seg ${inputMode === m ? 'active' : ''}`}
-                            style={{ flex: 1 }}>{lbl}</button>
+                        <SegPill key={m} id="doc-input-pill" active={inputMode === m}
+                            onClick={() => setInputMode(m)} style={{ flex: 1 }}>{lbl}</SegPill>
                     ))}
                 </div>
 
@@ -180,10 +180,10 @@ export default function DocCorrectorPage() {
                             </div>
                         )}
 
-                        <button onClick={correct} disabled={loading}
+                        <MagneticButton onClick={correct} disabled={loading}
                             className="btn-primary" style={{ width: '100%', marginTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.85rem', fontSize: '1rem', opacity: loading ? 0.7 : 1 }}>
                             {loading ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Correcting your document…</> : <><Wand2 size={18} />Correct Document</>}
-                        </button>
+                        </MagneticButton>
                     </div>
 
                     
@@ -216,8 +216,8 @@ export default function DocCorrectorPage() {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
                             
                             <div className="glass-card" style={{ padding: '1.25rem', textAlign: 'center' }}>
-                                <div className="tnum" style={{ fontSize: '2.5rem', fontWeight: 800, color: improvementColor(result.improvement_score || 80) }}>
-                                    {result.improvement_score || 80}
+                                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: improvementColor(result.improvement_score || 80) }}>
+                                    <CountUp value={result.improvement_score || 80} />
                                 </div>
                                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>Quality Score</div>
                                 <ScoreBar label="" value={result.improvement_score || 80} color={improvementColor(result.improvement_score || 80)} />
@@ -225,8 +225,8 @@ export default function DocCorrectorPage() {
 
                             
                             <div className="glass-card" style={{ padding: '1.25rem', textAlign: 'center' }}>
-                                <div className="tnum" style={{ fontSize: '2.5rem', fontWeight: 800, color: '#3B82F6' }}>
-                                    {result.error_count || result.changes_summary?.reduce((s, c) => s + (c.count || 0), 0) || 0}
+                                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#3B82F6' }}>
+                                    <CountUp value={result.error_count || result.changes_summary?.reduce((s, c) => s + (c.count || 0), 0) || 0} />
                                 </div>
                                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>Issues Fixed</div>
                             </div>

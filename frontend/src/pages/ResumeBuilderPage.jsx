@@ -7,6 +7,7 @@ import {
     Sparkles, Target, CheckCircle, RefreshCw, Copy, ClipboardCheck,
     Rocket, ClipboardList, Square, Palette
 } from 'lucide-react'
+import { MagneticButton } from '../components/motion/MotionPrimitives.jsx'
 
 
 
@@ -509,10 +510,10 @@ export default function ResumeBuilderPage() {
                                 </div>
                             )}
 
-                            <button onClick={generateResume} disabled={loading || !personal.name}
+                            <MagneticButton onClick={generateResume} disabled={loading || !personal.name}
                                 className="btn-primary" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.9rem', fontSize: '1rem', opacity: (loading || !personal.name) ? 0.7 : 1 }}>
                                 {loading ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Generating your Professional Resume...</> : <><Sparkles size={18} />Generate AI-Powered Resume</>}
-                            </button>
+                            </MagneticButton>
                             {!personal.name && <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '0.5rem' }}>Please fill in your name in Step 1 first</p>}
                         </SectionCard>
                     </div>

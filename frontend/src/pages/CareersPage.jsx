@@ -1,5 +1,6 @@
 import { useNavigate, NavLink } from 'react-router-dom'
 import { MessageCircle, Code2, Landmark, HeartPulse, TrendingUp, Scale, Palette } from 'lucide-react'
+import { RiseTitle, MagneticButton } from '../components/motion/MotionPrimitives.jsx'
 
 const CATEGORY_ICONS = {
     'Technology': Code2,
@@ -73,7 +74,8 @@ export default function CareersPage() {
         <div className="page-enter max-w-6xl mx-auto px-6 py-12">
             <div className="mb-10">
                 <h1 className="text-4xl font-black mb-3" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                    Career <em className="font-serif italic text-ember-300">Paths</em>
+                    <RiseTitle text="Career" />{' '}
+                    <RiseTitle text="Paths" className="font-serif italic text-ember-300" delay={0.12} />
                 </h1>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
                     Explore 25+ career paths across all fields. Click any card, then chat with Aura for a personalized roadmap.
@@ -126,9 +128,9 @@ export default function CareersPage() {
                     </p>
                 </div>
                 <NavLink to="/chat" style={{ marginLeft: 'auto', flexShrink: 0 }}>
-                    <button className="btn-primary" style={{ whiteSpace: 'nowrap', padding: '0.6rem 1.3rem', fontSize: '0.88rem' }}>
+                    <MagneticButton className="btn-primary" style={{ whiteSpace: 'nowrap', padding: '0.6rem 1.3rem', fontSize: '0.88rem' }}>
                         Chat Now →
-                    </button>
+                    </MagneticButton>
                 </NavLink>
             </div>
         </div>

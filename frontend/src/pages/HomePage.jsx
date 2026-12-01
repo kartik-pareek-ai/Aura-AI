@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, NavLink } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, FileText, Mic, Map, MessagesSquare } from 'lucide-react'
 import { useSession } from '../context/SessionContext.jsx'
+import { RiseTitle, MagneticButton } from '../components/motion/MotionPrimitives.jsx'
 
 const QUICK_PROMPTS = [
     'How do I become an AI/ML Engineer?',
@@ -72,8 +73,8 @@ export default function HomePage() {
                 </p>
 
                 <h1 className="font-serif text-[2.75rem] sm:text-7xl leading-[1.04] tracking-[-0.01em] text-cream-100 mb-7">
-                    Career guidance that<br />
-                    <em className="text-ember-400">actually knows you.</em>
+                    <span className="block"><RiseTitle text="Career guidance that" /></span>
+                    <span className="block"><RiseTitle text="actually knows you." className="text-ember-400" delay={0.18} /></span>
                 </h1>
 
                 <p className="text-[15px] sm:text-lg text-cream-500 leading-relaxed max-w-xl mb-10">
@@ -92,14 +93,14 @@ export default function HomePage() {
                             placeholder="Ask about a career, a role, or your next step…"
                             className="w-full bg-transparent py-2 text-[15px] text-cream-100 placeholder:text-cream-500/70 focus:outline-none"
                         />
-                        <button
+                        <MagneticButton
                             type="submit"
                             disabled={!promptText.trim()}
                             className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-ember-400 px-4 py-2 text-[13px] font-semibold text-[#1c1206] hover:bg-ember-300 disabled:opacity-40 disabled:hover:bg-ember-400 transition-colors"
                         >
                             Ask
                             <ArrowRight size={14} />
-                        </button>
+                        </MagneticButton>
                     </div>
                 </form>
 

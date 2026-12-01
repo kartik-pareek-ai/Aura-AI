@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { History, FileText, Briefcase, MessageSquare, Trash2, RefreshCw, FileDown, Loader, TrendingUp, TrendingDown, Minus } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
 import { resumeResultToMarkdown, jdAnalysisToMarkdown, interviewSummaryToMarkdown, downloadMarkdown } from '../utils/exportPlan'
+import { RiseTitle, CountUp } from '../components/motion/MotionPrimitives.jsx'
 
 const KIND_META = {
     resume_analysis: { label: 'Resume Analyses', icon: FileText, color: 'var(--primary)' },
@@ -40,7 +41,11 @@ function ResumeCard({ ev, prevScore }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <span className="tnum" style={{ fontSize: '1.4rem', fontWeight: 800, color: score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)', fontFamily: 'Figtree, sans-serif' }}>{score ?? '—'}</span>
+                        {score != null ? (
+                            <CountUp value={score} style={{ fontSize: '1.4rem', fontWeight: 800, color: score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)', fontFamily: 'Figtree, sans-serif', display: 'inline-block' }} />
+                        ) : (
+                            <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-muted)' }}>—</span>
+                        )}
                         <span className="tnum" style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>/100</span>
                         <ScoreDelta score={score} previous={prevScore} />
                         {ats && <Chip color={atsColor[ats] || 'var(--text-muted)'}>ATS {ats}</Chip>}
@@ -163,7 +168,9 @@ export default function HistoryPage() {
                             </div>
                         </div>
                         <h1 className="logo-text" style={{ fontSize: '2rem', color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
-                            History & <span className="logo-text-ai">Progress</span>
+                            <RiseTitle text="History" />{' '}
+                            <RiseTitle text="&" delay={0.1} />{' '}
+                            <RiseTitle text="Progress" className="logo-text-ai" delay={0.2} />
                         </h1>
                         <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
                             Your resume scores, JD reports, and interview results — saved privately in this browser's workspace.

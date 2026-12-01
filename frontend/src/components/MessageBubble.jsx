@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Bot, User, Copy, Check } from 'lucide-react'
@@ -16,7 +17,12 @@ export default function MessageBubble({ message }) {
     }
 
     return (
-        <div className={`group relative flex gap-3 items-start ${isUser ? 'flex-row-reverse' : ''} animate-[slideUp_0.25s_ease-out]`}>
+        <motion.div
+            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className={`group relative flex gap-3 items-start ${isUser ? 'flex-row-reverse' : ''}`}
+        >
             <div className="flex-shrink-0 w-8 h-8 rounded-xl flex items-center justify-center mt-0.5"
                 style={{
                     background: isUser ? 'var(--primary)' : 'var(--bg-secondary)',
@@ -55,6 +61,6 @@ export default function MessageBubble({ message }) {
                     </>
                 )}
             </div>
-        </div>
+        </motion.div>
     )
 }
