@@ -92,7 +92,7 @@ export default function AboutPage() {
             <div className="mb-16">
                 <h2 className="text-2xl font-black text-center text-[color:var(--text-primary)] mb-2">Meet the team</h2>
                 <p className="text-center text-sm text-[color:var(--text-muted)] mb-8 max-w-lg mx-auto">
-                    Aura AI was built as a first-year team project for CS50x. All three members are B.Tech Computer Science &amp; Engineering students (AI/ML specialization) at Poornima University, Jaipur — and every member contributed equally to the same build.
+                    Aura AI was built as a first-year team project. All three members are B.Tech Computer Science &amp; Engineering students (AI/ML specialization) at Poornima University, Jaipur — and every member contributed equally to the same build.
                 </p>
                 <div className="space-y-8">
                     {TEAM_MEMBERS.map(member => (

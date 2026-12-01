@@ -17,7 +17,7 @@ logger = logging.getLogger("aura.team_profile")
 EDUCATION = (
     "All three members are B.Tech Computer Science & Engineering students "
     "(AI/ML specialization) at Poornima University, Jaipur. "
-    "Aura AI was their first-year team project for CS50x."
+    "Aura AI was their first-year team project."
 )
 
 TEAM = [
