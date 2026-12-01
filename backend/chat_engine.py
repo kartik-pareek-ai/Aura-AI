@@ -104,7 +104,7 @@ Provide:
 3. Realistic timeline to achieve job-readiness
 Keep it structured, encouraging, and tailored."""
 
-    groq_response = ask_groq(prompt, student_context=session_data)
+    groq_response = ask_groq(prompt, student_context=session_data, task="fast")
 
     if groq_response:
         header = f"""✅ **Profile Setup Complete, {name}!**
@@ -143,7 +143,8 @@ def process_message(user_text: str, session_data: dict, chat_history: list = Non
     groq_response = ask_groq(
         user_message=user_text,
         student_context=session_data,
-        chat_history=chat_history or []
+        chat_history=chat_history or [],
+        task="fast"
     )
 
     if groq_response:

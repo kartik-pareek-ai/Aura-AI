@@ -27,6 +27,34 @@ else:
         "openai/gpt-oss-20b",   # Fast resilient fallback
     ]
 
+# Task-based model routing: pick a primary model per workload complexity.
+# GROQ_MODEL_DEEP serves reasoning-heavy tasks (resume/JD analysis, roadmaps,
+# interview evaluation); GROQ_MODEL_FAST serves low-latency tasks (chat,
+# document correction, question generation). Each task chain falls back to the
+# other tier's model on 429/timeout/5xx, preserving availability.
+GROQ_MODEL_DEEP = os.environ.get("GROQ_MODEL_DEEP", "openai/gpt-oss-120b")
+GROQ_MODEL_FAST = os.environ.get("GROQ_MODEL_FAST", "openai/gpt-oss-20b")
+
+# Legacy override: when GROQ_MODELS is explicitly set it remains the chain for
+# every task (backward compatible). Otherwise per-task routing applies.
+_LEGACY_MODELS_SET = bool(_configured_models)
+
+
+def _model_chain_for_task(task: str) -> list:
+    if _LEGACY_MODELS_SET:
+        return list(MODELS_FALLBACK)
+    if task == "fast":
+        chain = [GROQ_MODEL_FAST, GROQ_MODEL_DEEP]
+    else:
+        chain = [GROQ_MODEL_DEEP, GROQ_MODEL_FAST]
+    # De-duplicate while preserving order
+    seen, ordered = set(), []
+    for m in chain:
+        if m and m not in seen:
+            seen.add(m)
+            ordered.append(m)
+    return ordered or list(MODELS_FALLBACK)
+
 # Client request timeout (seconds)
 GROQ_TIMEOUT = float(os.environ.get("GROQ_TIMEOUT", "25.0"))
 # Maximum input prompt length to avoid token limit overflow or excessive billing
@@ -256,7 +284,8 @@ def ask_groq(
     system_override: str = None,
     max_tokens: int = 600,
     temperature: float = 0.7,
-    max_input_length: int = MAX_INPUT_LENGTH
+    max_input_length: int = MAX_INPUT_LENGTH,
+    task: str = "deep"
 ) -> str | None:
     client = _get_groq_client()
     if not client:
@@ -300,8 +329,10 @@ def ask_groq(
 
     messages.append({"role": "user", "content": bounded_user_message})
 
-    # Sequential fallback through verified models; retries only transient errors
-    for model_name in MODELS_FALLBACK:
+    # Task-routed model chain; retries only transient errors, then falls back
+    # to the next model in the chain (429 / timeout / 5xx).
+    model_chain = _model_chain_for_task(task)
+    for model_index, model_name in enumerate(model_chain):
         retries_left = 1
         while retries_left >= 0:
             try:
@@ -314,6 +345,11 @@ def ask_groq(
                 raw_reply = response.choices[0].message.content or ""
                 cleaned = clean_model_output(raw_reply)
                 if cleaned:
+                    try:
+                        from telemetry import record_model_usage
+                        record_model_usage(model_name, used_fallback=model_index > 0)
+                    except Exception:
+                        pass
                     return cleaned
                 break
             except Exception as e:
@@ -349,7 +385,8 @@ def generate_interview_question(role: str, level: str, question_num: int, asked_
         user_message=prompt,
         system_override=INTERVIEW_SYSTEM_PROMPT,
         max_tokens=250,
-        temperature=0.7
+        temperature=0.7,
+        task="fast"
     )
 
 
@@ -359,7 +396,8 @@ def evaluate_interview_answer(question: str, answer: str, role: str, level: str)
         user_message=prompt,
         system_override=INTERVIEW_SYSTEM_PROMPT,
         max_tokens=600,
-        temperature=0.4
+        temperature=0.4,
+        task="deep"
     )
 
 
@@ -389,7 +427,8 @@ def extract_json_block(text: str):
 
 def ask_groq_json(user_message: str, system_prompt: str, max_tokens: int = 2000,
                   temperature: float = 0.4, required_type=(dict, list),
-                  max_input_length: int = MAX_INPUT_LENGTH) -> dict | list | None:
+                  max_input_length: int = MAX_INPUT_LENGTH,
+                  task: str = "deep") -> dict | list | None:
     """Call Groq and parse the response as JSON with validation."""
     response = ask_groq(
         user_message=user_message,
@@ -397,6 +436,7 @@ def ask_groq_json(user_message: str, system_prompt: str, max_tokens: int = 2000,
         max_tokens=max_tokens,
         temperature=temperature,
         max_input_length=max_input_length,
+        task=task,
     )
     if not response:
         return None
@@ -555,6 +595,7 @@ def generate_interview_question_json(role: str, level: str, question_num: int,
         max_tokens=500,
         temperature=0.7,
         required_type=dict,
+        task="fast",
     )
 
 
@@ -647,7 +688,8 @@ Projects: {json.dumps(user_data.get('projects', []))[:1000]}
         user_message=prompt,
         system_override=RESUME_BUILDER_SYSTEM_PROMPT,
         max_tokens=2000,
-        temperature=0.4
+        temperature=0.4,
+        task="deep"
     )
     if not response:
         return None
@@ -667,7 +709,8 @@ def correct_document_with_groq(doc_text: str, correction_mode: str = "full", doc
         user_message=prompt,
         system_override=DOCUMENT_CORRECTOR_SYSTEM_PROMPT,
         max_tokens=2500,
-        temperature=0.2
+        temperature=0.2,
+        task="fast"
     )
     if not response:
         return None
