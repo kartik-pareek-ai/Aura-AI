@@ -136,7 +136,7 @@ export default function InterviewPage() {
 
     
     if (phase === 'setup') return (
-        <div className="page-enter" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
+        <div className="page-enter" style={{ minHeight: 'calc(100vh - 100px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
             <div style={{ maxWidth: 560, width: '100%' }}>
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                     <div style={{ width: 56, height: 56, borderRadius: 16, background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', boxShadow: 'var(--shadow-sm)' }}>
@@ -155,7 +155,7 @@ export default function InterviewPage() {
                         <select value={role} onChange={e => setRole(e.target.value)}
                             style={{
                                 width: '100%', padding: '0.7rem 1rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                                borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: 'Figtree, sans-serif', outline: 'none'
+                                borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
                             }}>
                             {(CAREER_FIELDS.includes(role) ? CAREER_FIELDS : [role, ...CAREER_FIELDS]).map(f => <option key={f} value={f}>{f}</option>)}
                         </select>
@@ -165,7 +165,7 @@ export default function InterviewPage() {
                             style={{
                                 width: '100%', marginTop: '0.5rem', padding: '0.7rem 1rem', background: 'var(--bg-secondary)',
                                 border: '1px solid var(--border-input)', borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.9rem',
-                                fontFamily: 'Figtree, sans-serif', outline: 'none'
+                                fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
                             }} />
                     </div>
 
@@ -191,7 +191,7 @@ export default function InterviewPage() {
                             placeholder="e.g. system design, DSA, behavioral, React performance…"
                             style={{
                                 width: '100%', padding: '0.7rem 1rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                                borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.9rem', fontFamily: 'Figtree, sans-serif', outline: 'none'
+                                borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.9rem', fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
                             }} />
                         <p style={{ color: 'var(--text-dim)', fontSize: '0.75rem', marginTop: '0.35rem' }}>
                             The interviewer will probe this area and adapt follow-ups to your weak spots.
@@ -199,8 +199,8 @@ export default function InterviewPage() {
                     </div>
 
                     {error && (
-                        <div style={{ padding: '0.7rem 1rem', borderRadius: 10, background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', marginBottom: '1rem' }}>
-                            <p style={{ color: '#eda894', fontSize: '0.85rem' }}>{error}</p>
+                        <div style={{ padding: '0.7rem 1rem', borderRadius: 10, background: 'rgba(var(--danger-rgb),0.1)', border: '1px solid rgba(var(--danger-rgb),0.35)', marginBottom: '1rem' }}>
+                            <p style={{ color: 'var(--danger-soft)', fontSize: '0.85rem' }}>{error}</p>
                         </div>
                     )}
 
@@ -216,7 +216,7 @@ export default function InterviewPage() {
 
     
     if (phase === 'interview') return (
-        <div className="page-enter" style={{ minHeight: '100vh', padding: '2rem 1rem' }}>
+        <div className="page-enter" style={{ minHeight: 'calc(100vh - 100px)', padding: '2rem 1rem' }}>
             <div style={{ maxWidth: 720, margin: '0 auto' }}>
                 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
@@ -239,12 +239,12 @@ export default function InterviewPage() {
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
                                 <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Interviewer</p>
                                 {qMeta.type && (
-                                    <span style={{ fontSize: '0.68rem', fontWeight: 600, padding: '2px 8px', borderRadius: 10, background: 'rgba(127,168,201,0.12)', border: '1px solid rgba(127,168,201,0.3)', color: 'var(--info-soft)' }}>
+                                    <span style={{ fontSize: '0.68rem', fontWeight: 600, padding: '2px 8px', borderRadius: 10, background: 'rgba(var(--info-rgb),0.12)', border: '1px solid rgba(var(--info-rgb),0.3)', color: 'var(--info-soft)' }}>
                                         {qMeta.type.replace('_', ' ')}
                                     </span>
                                 )}
                                 {qMeta.focus && (
-                                    <span style={{ fontSize: '0.68rem', fontWeight: 600, padding: '2px 8px', borderRadius: 10, background: 'rgba(232,137,47,0.12)', border: '1px solid rgba(232,137,47,0.3)', color: '#f0c084' }}>
+                                    <span style={{ fontSize: '0.68rem', fontWeight: 600, padding: '2px 8px', borderRadius: 10, background: 'rgba(var(--accent-rgb),0.12)', border: '1px solid rgba(var(--accent-rgb),0.3)', color: 'var(--warning-soft)' }}>
                                         {qMeta.focus}
                                     </span>
                                 )}
@@ -311,8 +311,8 @@ export default function InterviewPage() {
                 
                 <div className="glass-card" style={{ padding: '1.25rem' }}>
                     {error && (
-                        <div style={{ padding: '0.6rem 1rem', borderRadius: 8, background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', marginBottom: '0.75rem' }}>
-                            <p style={{ color: '#eda894', fontSize: '0.85rem' }}>{error}</p>
+                        <div style={{ padding: '0.6rem 1rem', borderRadius: 8, background: 'rgba(var(--danger-rgb),0.1)', border: '1px solid rgba(var(--danger-rgb),0.35)', marginBottom: '0.75rem' }}>
+                            <p style={{ color: 'var(--danger-soft)', fontSize: '0.85rem' }}>{error}</p>
                         </div>
                     )}
                     <textarea value={answer} onChange={e => setAnswer(e.target.value)}
@@ -320,7 +320,7 @@ export default function InterviewPage() {
                         placeholder="Type your answer here… (English or Hindi)&#10;&#10;Tip: press Ctrl+Enter to submit"
                         rows={5} style={{
                             width: '100%', background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                            borderRadius: 10, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: 'Figtree, sans-serif',
+                            borderRadius: 10, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: "'Plus Jakarta Sans', sans-serif",
                             resize: 'vertical', outline: 'none', lineHeight: 1.6
                         }} />
                     <button onClick={submitAnswer} disabled={loading || !answer.trim()} className="btn-primary"
@@ -338,15 +338,15 @@ export default function InterviewPage() {
 
     
     if (phase === 'complete' && summary) return (
-        <div className="page-enter" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
+        <div className="page-enter" style={{ minHeight: 'calc(100vh - 100px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem' }}>
             <div style={{ maxWidth: 620, width: '100%' }}>
                 <div className="glass-card" style={{ padding: '2.5rem', textAlign: 'center' }}>
-                    <Trophy size={52} color="var(--warning)" style={{ margin: '0 auto 1rem', filter: 'drop-shadow(0 0 16px rgba(207,164,78,0.25))' }} />
+                    <Trophy size={52} color="var(--warning)" style={{ margin: '0 auto 1rem', filter: 'drop-shadow(0 0 16px rgba(var(--warning-rgb),0.25))' }} />
                     <h2 style={{ color: 'var(--text-primary)', fontSize: '1.6rem', fontWeight: 800, marginBottom: '0.5rem' }}>Interview Complete!</h2>
                     <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>{role} — {level.split(' ')[0]}</p>
 
                     <div className="tnum" style={{
-                        fontSize: '4rem', fontWeight: 800, fontFamily: 'Figtree, sans-serif', color: gradeColor[summary.grade_color] || '#F59E0B',
+                        fontSize: '4rem', fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", color: gradeColor[summary.grade_color] || 'var(--warning)',
                         marginBottom: '0.5rem', lineHeight: 1.1
                     }}>
                         <CountUp value={summary.overall_score} suffix="%" />
@@ -365,7 +365,7 @@ export default function InterviewPage() {
                                 {summary.focus_areas_to_improve.map((t, i) => (
                                     <span key={i} style={{
                                         padding: '5px 12px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 600,
-                                        background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', color: 'var(--danger-soft)'
+                                        background: 'rgba(var(--danger-rgb),0.1)', border: '1px solid rgba(var(--danger-rgb),0.35)', color: 'var(--danger-soft)'
                                     }}>{t.replace(/_/g, ' ')}</span>
                                 ))}
                             </div>

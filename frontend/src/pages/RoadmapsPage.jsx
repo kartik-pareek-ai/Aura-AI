@@ -54,7 +54,7 @@ export default function RoadmapsPage() {
                 <div>
                     <h1 className="text-4xl font-black mb-2" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
                         <RiseTitle text="Semester" />{' '}
-                        <RiseTitle text="Roadmaps" className="font-serif italic text-ember-300" delay={0.12} />
+                        <RiseTitle text="Roadmaps" className="font-serif italic text-[color:var(--primary)]" delay={0.12} />
                     </h1>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
                         Select your career path and semester to see your personalized roadmap.
@@ -120,8 +120,8 @@ export default function RoadmapsPage() {
             )}
 
             {error && (
-                <div className="glass-card p-6 text-center" style={{ borderColor: 'rgba(224,123,106,0.35)', background: 'rgba(224,123,106,0.08)' }}>
-                    <p style={{ color: '#DC2626' }}>{error}</p>
+                <div className="glass-card p-6 text-center" style={{ borderColor: 'rgba(var(--danger-rgb),0.35)', background: 'rgba(var(--danger-rgb),0.08)' }}>
+                    <p style={{ color: 'var(--danger)' }}>{error}</p>
                 </div>
             )}
 
@@ -172,7 +172,7 @@ export default function RoadmapsPage() {
                                 <IndianRupee size={15} color="var(--primary)" /> Salary Range (India)
                             </h3>
                             {[
-                                { label: 'Fresher', val: roadmap.salary_range?.fresher, color: '#10B981' },
+                                { label: 'Fresher', val: roadmap.salary_range?.fresher, color: 'var(--success)' },
                                 { label: 'Mid', val: roadmap.salary_range?.mid, color: 'var(--secondary)' },
                                 { label: 'Senior', val: roadmap.salary_range?.senior, color: 'var(--primary)' },
                             ].map(s => (

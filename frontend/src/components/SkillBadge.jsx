@@ -1,9 +1,9 @@
 export default function SkillBadge({ name, variant = 'default' }) {
     const colors = {
-        default: { bg: 'rgba(232,137,47,0.12)', border: 'rgba(232,137,47,0.3)', color: '#f0b878' },
-        green: { bg: 'rgba(99,181,122,0.1)', border: 'rgba(99,181,122,0.25)', color: '#8fd0a0' },
-        red: { bg: 'rgba(224,123,106,0.1)', border: 'rgba(224,123,106,0.25)', color: '#eda894' },
-        cyan: { bg: 'rgba(127,168,201,0.1)', border: 'rgba(127,168,201,0.25)', color: '#a8c8e0' },
+        default: { bg: 'rgba(var(--accent-rgb),0.12)', border: 'rgba(var(--accent-rgb),0.3)', color: 'var(--primary)' },
+        green: { bg: 'rgba(var(--success-rgb),0.1)', border: 'rgba(var(--success-rgb),0.25)', color: 'var(--success)' },
+        red: { bg: 'rgba(var(--danger-rgb),0.1)', border: 'rgba(var(--danger-rgb),0.25)', color: 'var(--danger)' },
+        cyan: { bg: 'rgba(var(--info-rgb),0.1)', border: 'rgba(var(--info-rgb),0.25)', color: 'var(--info)' },
     }
     const c = colors[variant] || colors.default
     return (

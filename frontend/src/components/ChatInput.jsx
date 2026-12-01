@@ -30,22 +30,22 @@ export default function ChatInput() {
     }
 
     return (
-        <div className="border-t border-[rgba(244,239,228,0.08)] px-4 py-3 sm:px-8 bg-[#14110d]/90 backdrop-blur-xl">
+        <div className="border-t border-[rgba(var(--line-rgb),0.08)] px-4 py-3 sm:px-8 bg-[color:var(--bg-primary)]/90 backdrop-blur-xl">
             <div className="flex gap-2 mb-2.5 overflow-x-auto pb-1 max-w-4xl mx-auto scrollbar-none">
                 {QUICK_ACTIONS.map(a => (
                     <button
                         key={a.value}
                         onClick={() => { if (!isTyping) send(a.value) }}
                         disabled={isTyping}
-                        className="px-3 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap bg-[rgba(244,239,228,0.04)] border border-[rgba(244,239,228,0.1)] text-cream-500 hover:text-cream-100 hover:border-[rgba(232,137,47,0.45)] hover:bg-[rgba(232,137,47,0.07)] transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap bg-[rgba(var(--line-rgb),0.04)] border border-[rgba(var(--line-rgb),0.1)] text-[color:var(--text-dim)] hover:text-[color:var(--text-primary)] hover:border-[rgba(var(--accent-rgb),0.45)] hover:bg-[rgba(var(--accent-rgb),0.07)] transition-colors flex items-center gap-1.5 disabled:opacity-50"
                     >
-                        <span className="text-ember-300">{a.icon}</span>
+                        <span className="text-[color:var(--primary)]">{a.icon}</span>
                         {a.label}
                     </button>
                 ))}
             </div>
 
-            <div className="max-w-4xl mx-auto flex items-end gap-2.5 rounded-2xl border border-[rgba(244,239,228,0.12)] bg-[#1c1813] p-1.5 focus-within:border-ember-400/60 transition-colors">
+            <div className="max-w-4xl mx-auto flex items-end gap-2.5 rounded-2xl border border-[rgba(var(--line-rgb),0.12)] bg-[color:var(--bg-card)] p-1.5 focus-within:border-[rgba(var(--accent-rgb),0.6)] transition-colors">
                 <textarea
                     ref={textareaRef}
                     value={text}
@@ -54,7 +54,7 @@ export default function ChatInput() {
                     placeholder="Ask about a career, roadmap, resume, or interview…"
                     disabled={isTyping}
                     rows={1}
-                    className="flex-1 bg-transparent text-[14px] text-cream-100 placeholder:text-cream-500/70 px-3 py-2 outline-none resize-none max-h-32 leading-relaxed"
+                    className="flex-1 bg-transparent text-[14px] text-[color:var(--text-primary)] placeholder:text-[color:var(--text-dim)]/70 px-3 py-2 outline-none resize-none max-h-32 leading-relaxed"
                 />
                 <button
                     onClick={handleSend}
@@ -62,8 +62,8 @@ export default function ChatInput() {
                     aria-label="Send message"
                     className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all ${
                         text.trim() && !isTyping
-                            ? 'bg-ember-400 text-[#1c1206] hover:bg-ember-300 active:scale-95'
-                            : 'bg-[rgba(244,239,228,0.06)] text-cream-500/50 cursor-not-allowed'
+                            ? 'bg-[color:var(--primary)] text-[color:var(--primary-ink)] hover:brightness-110 active:scale-95'
+                            : 'bg-[rgba(var(--line-rgb),0.06)] text-[color:var(--text-dim)]/50 cursor-not-allowed'
                     }`}
                 >
                     <Send size={16} />

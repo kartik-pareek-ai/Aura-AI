@@ -20,27 +20,27 @@ export default function MobileNav() {
         <>
             <nav
                 aria-label="Quick navigation"
-                className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40"
+                className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40"
             >
-                <div className="flex items-center gap-1 rounded-full border border-[rgba(244,239,228,0.14)] bg-[#1c1813]/90 backdrop-blur-xl px-2 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.45)]">
+                <div className="flex items-center gap-1 rounded-full border border-[rgba(var(--line-rgb),0.14)] bg-[color:var(--bg-card)]/90 backdrop-blur-xl px-2 py-1.5 shadow-[0_10px_30px_rgba(var(--line-rgb),0.28)]">
                     {ITEMS.map(({ to, label, Icon, end }) => (
                         <NavLink
                             key={to}
                             to={to}
                             end={end}
-                            className="relative flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-full text-[10px] font-semibold text-cream-500"
+                            className="relative flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-full text-[10px] font-semibold text-[color:var(--text-muted)]"
                         >
                             {({ isActive }) => (
                                 <>
                                     {isActive && (
                                         <motion.span
                                             layoutId="mobile-nav-active"
-                                            className="absolute inset-0 rounded-full bg-ember-400/15 border border-ember-400/30"
+                                            className="absolute inset-0 rounded-full bg-[color:var(--accent-100)] border border-[rgba(var(--accent-rgb),0.3)]"
                                             transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
                                         />
                                     )}
                                     <Icon size={16} className="relative" />
-                                    <span className={`relative ${isActive ? 'text-ember-300' : ''}`}>{label}</span>
+                                    <span className={`relative ${isActive ? 'text-[color:var(--primary)]' : ''}`}>{label}</span>
                                 </>
                             )}
                         </NavLink>
@@ -48,7 +48,7 @@ export default function MobileNav() {
                 </div>
             </nav>
             {/* in-flow spacer so the fixed bar never covers page content */}
-            <div className="h-20 md:hidden" aria-hidden="true" />
+            <div className="h-20 lg:hidden" aria-hidden="true" />
         </>
     )
 }

@@ -2,28 +2,28 @@ import { BookOpen, CheckCircle, Clock, Lock } from 'lucide-react'
 
 const STATUS_STYLES = {
     completed: {
-        icon: <CheckCircle size={14} color="#8fd0a0" />,
-        dotColor: '#63b57a',
-        borderColor: 'rgba(99,181,122,0.25)',
-        bg: 'rgba(99,181,122,0.07)',
+        icon: <CheckCircle size={14} color="var(--success-soft)" />,
+        dotColor: 'var(--success)',
+        borderColor: 'rgba(var(--success-rgb),0.25)',
+        bg: 'rgba(var(--success-rgb),0.07)',
         label: 'Completed',
-        labelColor: '#8fd0a0',
+        labelColor: 'var(--success-soft)',
     },
     current: {
-        icon: <Clock size={14} color="#f0b878" />,
-        dotColor: '#e8892f',
-        borderColor: 'rgba(232,137,47,0.4)',
-        bg: 'rgba(232,137,47,0.08)',
+        icon: <Clock size={14} color="var(--warning-soft)" />,
+        dotColor: 'var(--primary)',
+        borderColor: 'rgba(var(--accent-rgb),0.4)',
+        bg: 'rgba(var(--accent-rgb),0.08)',
         label: 'Current',
-        labelColor: '#f0b878',
+        labelColor: 'var(--warning-soft)',
     },
     upcoming: {
-        icon: <Lock size={14} color="#7d7464" />,
-        dotColor: '#4a443a',
-        borderColor: 'rgba(244,239,228,0.1)',
+        icon: <Lock size={14} color="var(--text-dim)" />,
+        dotColor: 'var(--text-dim)',
+        borderColor: 'rgba(var(--line-rgb),0.1)',
         bg: 'transparent',
         label: 'Upcoming',
-        labelColor: '#7d7464',
+        labelColor: 'var(--text-dim)',
     },
 }
 
@@ -38,8 +38,8 @@ export default function RoadmapCard({ item, isLast }) {
                     position: 'absolute', left: '14px', top: '28px', bottom: 0,
                     width: '2px',
                     background: item.status === 'completed'
-                        ? '#63b57a'
-                        : 'rgba(244,239,228,0.12)',
+                        ? 'var(--success)'
+                        : 'rgba(var(--line-rgb),0.12)',
                 }} />
             )}
 
@@ -51,12 +51,12 @@ export default function RoadmapCard({ item, isLast }) {
                 background: item.status === 'current'
                     ? 'var(--primary)'
                     : item.status === 'completed'
-                        ? 'rgba(99,181,122,0.25)'
-                        : 'rgba(38,33,27,0.9)',
+                        ? 'rgba(var(--success-rgb),0.25)'
+                        : 'rgba(var(--line-rgb),0.9)',
                 border: `2px solid ${s.dotColor}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 zIndex: 2,
-                boxShadow: item.status === 'current' ? '0 0 12px rgba(232,137,47,0.45)' : 'none',
+                boxShadow: item.status === 'current' ? '0 0 12px rgba(var(--accent-rgb),0.45)' : 'none',
             }}>
                 {s.icon}
             </div>
@@ -71,7 +71,7 @@ export default function RoadmapCard({ item, isLast }) {
             }}>
                 <div className="flex items-center justify-between mb-2">
                     <div>
-                        <span className="tnum" style={{ fontSize: '0.72rem', color: '#7d7464', fontWeight: 500 }}>
+                        <span className="tnum" style={{ fontSize: '0.72rem', color: 'var(--text-dim)', fontWeight: 500 }}>
                             Semester {item.semester}
                         </span>
                         <h4 style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-primary)', marginTop: '1px' }}>
@@ -80,7 +80,7 @@ export default function RoadmapCard({ item, isLast }) {
                     </div>
                     <span style={{
                         fontSize: '0.7rem', color: s.labelColor, fontWeight: 500,
-                        background: `${s.bg || 'rgba(125,116,100,0.1)'}`,
+                        background: `${s.bg || 'rgba(var(--line-rgb),0.1)'}`,
                         border: `1px solid ${s.borderColor}`,
                         borderRadius: '20px', padding: '0.18rem 0.55rem'
                     }}>
@@ -92,7 +92,7 @@ export default function RoadmapCard({ item, isLast }) {
                 {(item.status === 'current' || item.status === 'completed') && (
                     <div className="flex flex-col gap-1">
                         {item.topics?.slice(0, 5).map(t => (
-                            <div key={t} className="flex items-center gap-2" style={{ fontSize: '0.8rem', color: '#b3a892' }}>
+                            <div key={t} className="flex items-center gap-2" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                                 <BookOpen size={11} color="var(--primary)" style={{ flexShrink: 0 }} />
                                 {t}
                             </div>
@@ -101,7 +101,7 @@ export default function RoadmapCard({ item, isLast }) {
                 )}
 
                 {item.status === 'upcoming' && (
-                    <p style={{ fontSize: '0.78rem', color: '#7d7464', fontStyle: 'italic' }}>
+                    <p style={{ fontSize: '0.78rem', color: 'var(--text-dim)', fontStyle: 'italic' }}>
                         {item.topics?.slice(0, 3).join(', ')}…
                     </p>
                 )}

@@ -66,8 +66,8 @@ const BulletRewrite = ({ item, index }) => (
 const BadgeList = ({ items, variant = 'gap' }) => {
     if (!items?.length) return null
     const styles = variant === 'gap'
-        ? { background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', color: 'var(--danger-soft)' }
-        : { background: 'rgba(127,168,201,0.1)', border: '1px solid rgba(127,168,201,0.35)', color: 'var(--info-soft)' }
+        ? { background: 'rgba(var(--danger-rgb),0.1)', border: '1px solid rgba(var(--danger-rgb),0.35)', color: 'var(--danger-soft)' }
+        : { background: 'rgba(var(--info-rgb),0.1)', border: '1px solid rgba(var(--info-rgb),0.35)', color: 'var(--info-soft)' }
     return (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {items.map((item, i) => (
@@ -207,7 +207,7 @@ export default function ResumePage() {
     const atsColor = { High: 'var(--success)', Medium: 'var(--warning)', Low: 'var(--danger)' }
 
     return (
-        <div className="page-enter" style={{ minHeight: '100vh', padding: '2rem 1rem' }}>
+        <div className="page-enter" style={{ minHeight: 'calc(100vh - 100px)', padding: '2rem 1rem' }}>
             <div style={{ maxWidth: 860, margin: '0 auto' }}>
                 
                 <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
@@ -289,7 +289,7 @@ export default function ResumePage() {
                                     onChange={e => setExtracted(prev => ({ ...prev, text: e.target.value }))}
                                     style={{
                                         width: '100%', minHeight: 180, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                                        borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.85rem', fontFamily: 'Figtree, sans-serif',
+                                        borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.85rem', fontFamily: "'Plus Jakarta Sans', sans-serif",
                                         resize: 'vertical', outline: 'none', lineHeight: 1.6
                                     }} />
                             </div>
@@ -300,7 +300,7 @@ export default function ResumePage() {
                             placeholder="Paste your full resume text here…&#10;&#10;Example:&#10;Name: Alex Kumar&#10;Email: alex@email.com&#10;Skills: Python, React, Machine Learning...&#10;Experience: ..."
                             style={{
                                 width: '100%', minHeight: 280, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                                borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem', fontFamily: 'Figtree, sans-serif',
+                                borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem', fontFamily: "'Plus Jakarta Sans', sans-serif",
                                 resize: 'vertical', outline: 'none', lineHeight: 1.6
                             }} />
                     )}
@@ -308,10 +308,10 @@ export default function ResumePage() {
                     {error && (
                         <div style={{
                             display: 'flex', gap: 8, alignItems: 'center', marginTop: '1rem', padding: '0.75rem 1rem',
-                            background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', borderRadius: 10
+                            background: 'rgba(var(--danger-rgb),0.1)', border: '1px solid rgba(var(--danger-rgb),0.35)', borderRadius: 10
                         }}>
-                            <AlertCircle size={16} color="#e07b6a" />
-                            <p style={{ color: '#eda894', fontSize: '0.85rem' }}>{error}</p>
+                            <AlertCircle size={16} color="var(--danger)" />
+                            <p style={{ color: 'var(--danger-soft)', fontSize: '0.85rem' }}>{error}</p>
                         </div>
                     )}
 
@@ -339,20 +339,20 @@ export default function ResumePage() {
                         style={{
                             width: '100%', marginBottom: '0.75rem', padding: '0.65rem 1rem', background: 'var(--bg-secondary)',
                             border: '1px solid var(--border-input)', borderRadius: 10, color: 'var(--text-primary)',
-                            fontSize: '0.88rem', fontFamily: 'Figtree, sans-serif', outline: 'none'
+                            fontSize: '0.88rem', fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
                         }} />
                     <textarea value={jdText} onChange={e => setJdText(e.target.value)}
                         placeholder="Paste the full job description here (responsibilities, requirements, skills)…"
                         style={{
                             width: '100%', minHeight: 140, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                            borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem', fontFamily: 'Figtree, sans-serif',
+                            borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem', fontFamily: "'Plus Jakarta Sans', sans-serif",
                             resize: 'vertical', outline: 'none', lineHeight: 1.6
                         }} />
 
                     {jdError && (
-                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: '0.75rem', padding: '0.7rem 1rem', background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', borderRadius: 10 }}>
-                            <AlertCircle size={15} color="#e07b6a" />
-                            <p style={{ color: '#eda894', fontSize: '0.83rem' }}>{jdError}</p>
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: '0.75rem', padding: '0.7rem 1rem', background: 'rgba(var(--danger-rgb),0.1)', border: '1px solid rgba(var(--danger-rgb),0.35)', borderRadius: 10 }}>
+                            <AlertCircle size={15} color="var(--danger)" />
+                            <p style={{ color: 'var(--danger-soft)', fontSize: '0.83rem' }}>{jdError}</p>
                         </div>
                     )}
 
@@ -455,8 +455,8 @@ export default function ResumePage() {
                                     <span style={{
                                         padding: '4px 14px', borderRadius: 20, fontSize: '0.8rem', fontWeight: 600,
                                         background: `rgba(${result.ats_level === 'High' ? '16, 185, 129' : result.ats_level === 'Medium' ? '245, 158, 11' : '239, 68, 68'},0.1)`,
-                                        color: atsColor[result.ats_level] || '#F59E0B',
-                                        border: `1px solid ${atsColor[result.ats_level] || '#F59E0B'}`
+                                        color: atsColor[result.ats_level] || 'var(--warning)',
+                                        border: `1px solid ${atsColor[result.ats_level] || 'var(--warning)'}`
                                     }}>
                                         ATS: {result.ats_level || 'Medium'}
                                     </span>

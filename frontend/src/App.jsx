@@ -3,7 +3,7 @@ import { AnimatePresence } from 'motion/react'
 import { MotionPage } from './components/motion/MotionPrimitives.jsx'
 import { Toaster } from 'react-hot-toast'
 import { SessionProvider } from './context/SessionContext.jsx'
-import Navbar from './components/Navbar.jsx'
+import { Sidebar, Topbar } from './components/AppShell.jsx'
 import MobileNav from './components/MobileNav.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ChatPage from './pages/ChatPage.jsx'
@@ -45,12 +45,15 @@ export default function App() {
                 <div className="bg-orb bg-orb-2" />
                 <div className="bg-orb bg-orb-3" />
 
-                <div className="relative z-10 min-h-screen flex flex-col">
-                    <Navbar />
-                    <main className="flex-1">
-                        <AnimatedRoutes />
-                        <MobileNav />
-                    </main>
+                <div className="relative z-10 min-h-screen flex gap-3 p-3">
+                    <Sidebar />
+                    <div className="flex-1 flex flex-col gap-3 min-w-0">
+                        <Topbar />
+                        <main className="flex-1 rounded-[26px] bg-[color:var(--bg-secondary)] border border-[color:var(--border-subtle)] overflow-y-auto overflow-x-hidden">
+                            <AnimatedRoutes />
+                            <MobileNav />
+                        </main>
+                    </div>
                 </div>
 
                 <Toaster
@@ -61,7 +64,7 @@ export default function App() {
                             color: 'var(--text-primary)',
                             border: '1px solid var(--border-subtle)',
                             borderRadius: '12px',
-                            fontFamily: 'Figtree, sans-serif',
+                            fontFamily: "'Plus Jakarta Sans', sans-serif",
                             fontSize: '0.88rem',
                             boxShadow: 'var(--shadow-md)'
                         },

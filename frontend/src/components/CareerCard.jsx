@@ -28,7 +28,7 @@ export default function CareerCard({ career, onClick }) {
                         <Icon size={20} color="var(--primary)" />
                     </div>
                     <div>
-                        <h3 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#f0f0ff', marginBottom: '0.15rem' }}>
+                        <h3 style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-primary)', marginBottom: '0.15rem' }}>
                             {career.title}
                         </h3>
                         <div className="flex items-center gap-1 tnum" style={{ color: 'var(--secondary)', fontSize: '0.78rem', fontWeight: 500 }}>
@@ -38,8 +38,8 @@ export default function CareerCard({ career, onClick }) {
                     </div>
                 </div>
                 <div className="flex items-center gap-1" style={{
-                    fontSize: '0.7rem', color: '#86efac', fontWeight: 500,
-                    background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)',
+                    fontSize: '0.7rem', color: 'var(--success-soft)', fontWeight: 500,
+                    background: 'rgba(var(--success-rgb),0.1)', border: '1px solid rgba(var(--success-rgb),0.2)',
                     borderRadius: '20px', padding: '0.2rem 0.55rem'
                 }}>
                     <TrendingUp size={10} />
@@ -48,7 +48,7 @@ export default function CareerCard({ career, onClick }) {
             </div>
 
             
-            <p style={{ fontSize: '0.82rem', color: '#8b8ba8', lineHeight: '1.55', marginBottom: '1rem' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: '1.55', marginBottom: '1rem' }}>
                 {career.description?.slice(0, 120)}…
             </p>
 
@@ -61,7 +61,7 @@ export default function CareerCard({ career, onClick }) {
 
             <ArrowUpRight
                 size={16}
-                className="absolute bottom-4 right-4 text-cream-500 opacity-0 group-hover:opacity-100 group-hover:text-ember-300 group-hover:rotate-45 transition-all duration-300"
+                className="absolute bottom-4 right-4 text-[color:var(--text-dim)] opacity-0 group-hover:opacity-100 group-hover:text-[color:var(--primary)] group-hover:rotate-45 transition-all duration-300"
             />
         </motion.div>
     )

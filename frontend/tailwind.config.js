@@ -27,8 +27,8 @@ export default {
                 }
             },
             fontFamily: {
-                sans: ['Figtree', 'system-ui', 'sans-serif'],
-                serif: ['Bodoni Moda', 'Didot', 'Georgia', 'serif'],
+                sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                serif: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             },
             animation: {
                 'fade-in': 'fadeIn 0.4s ease-out',
