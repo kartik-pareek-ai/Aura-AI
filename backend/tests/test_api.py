@@ -211,6 +211,20 @@ def test_metrics_endpoint_reports_counters(client):
     assert metrics["uptime_seconds"] >= 0
 
 
+def test_metrics_buckets_bounded_for_unmatched_paths(client):
+    client.get("/api/does-not-exist-1")
+    client.get("/api/does-not-exist-2")
+    metrics = client.get("/api/metrics").get_json()["metrics"]
+    buckets = metrics["requests_by_endpoint"]
+    # Raw request paths must never become bucket keys — unmatched traffic
+    # collapses into a single bounded bucket ("unmatched" or the SPA
+    # catch-all rule when a frontend build is present).
+    assert not any("does-not-exist" in k for k in buckets)
+    catch_all = [k for k in buckets if k in ("GET unmatched", "GET /<path:path>")]
+    assert len(catch_all) == 1
+    assert buckets[catch_all[0]]["requests"] >= 2
+
+
 def test_metrics_counts_server_errors(client, monkeypatch):
     monkeypatch.setattr(
         structured_planner,

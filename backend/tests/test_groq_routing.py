@@ -32,19 +32,29 @@ class _FakeClient:
 
 
 @pytest.fixture(autouse=True)
-def _fast_sleep(monkeypatch):
+def _model_env(monkeypatch):
     monkeypatch.setattr(time, "sleep", lambda *_a, **_k: None)
+    # Pin distinct tier names and disable the legacy override so tests are
+    # independent of the developer's/CI's GROQ_* environment.
+    monkeypatch.setattr(groq_client, "GROQ_MODEL_DEEP", "test-deep-model")
+    monkeypatch.setattr(groq_client, "GROQ_MODEL_FAST", "test-fast-model")
+    monkeypatch.setattr(groq_client, "_LEGACY_MODELS_SET", False)
     telemetry.reset_for_tests()
     yield
 
 
 def test_task_model_chain_defaults():
-    # No GROQ_MODELS override in test env -> per-task routing applies
-    if groq_client._LEGACY_MODELS_SET:
-        pytest.skip("GROQ_MODELS env override active")
-    assert groq_client._model_chain_for_task("deep")[0] == groq_client.GROQ_MODEL_DEEP
-    assert groq_client._model_chain_for_task("fast")[0] == groq_client.GROQ_MODEL_FAST
-    assert groq_client.GROQ_MODEL_DEEP in groq_client._model_chain_for_task("fast")
+    assert groq_client._model_chain_for_task("deep")[0] == "test-deep-model"
+    assert groq_client._model_chain_for_task("fast")[0] == "test-fast-model"
+    assert "test-fast-model" in groq_client._model_chain_for_task("deep")
+    assert "test-deep-model" in groq_client._model_chain_for_task("fast")
+
+
+def test_legacy_models_override(monkeypatch):
+    monkeypatch.setattr(groq_client, "_LEGACY_MODELS_SET", True)
+    monkeypatch.setattr(groq_client, "MODELS_FALLBACK", ["legacy-1", "legacy-2"])
+    assert groq_client._model_chain_for_task("deep") == ["legacy-1", "legacy-2"]
+    assert groq_client._model_chain_for_task("fast") == ["legacy-1", "legacy-2"]
 
 
 def test_ask_groq_primary_success_no_fallback(monkeypatch):
@@ -60,8 +70,6 @@ def test_ask_groq_primary_success_no_fallback(monkeypatch):
 
 
 def test_ask_groq_falls_back_on_rate_limit(monkeypatch):
-    if groq_client._LEGACY_MODELS_SET:
-        pytest.skip("GROQ_MODELS env override active")
     rate_limit = Exception("Error code: 429 - rate_limit_exceeded")
     fake = _FakeClient([rate_limit, rate_limit, _fake_response("fallback reply")])
     monkeypatch.setattr(groq_client, "_get_groq_client", lambda: fake)

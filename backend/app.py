@@ -117,22 +117,28 @@ def create_app():
         request._started_at = time.time()
         telemetry.begin_model_call()
 
+    def _log_safe(value) -> str:
+        # Escape control characters so request-derived fields cannot forge log lines
+        return "".join(ch if ch.isprintable() else f"\\x{ord(ch):02X}" for ch in str(value))
+
     @app.after_request
     def _trace_end(response):
         latency_ms = (time.time() - getattr(request, "_started_at", time.time())) * 1000
         response.headers["X-Request-ID"] = getattr(request, "request_id", "")
-        telemetry.record_request(request.method, request.path, response.status_code, latency_ms)
+        # Bounded bucket identity: registered URL rule, or one fixed bucket for unmatched paths
+        route_key = getattr(getattr(request, "url_rule", None), "rule", None) or "unmatched"
+        telemetry.record_request(request.method, route_key, response.status_code, latency_ms)
 
         model_info = telemetry.current_model_info()
         # Structured log — never includes request/response bodies or user content
         logger.info(
             "request_id=%s method=%s path=%s status=%s latency_ms=%.1f model=%s fallback=%s",
-            getattr(request, "request_id", "-"),
-            request.method,
-            request.path,
+            _log_safe(getattr(request, "request_id", "-")),
+            _log_safe(request.method),
+            _log_safe(request.path),
             response.status_code,
             latency_ms,
-            (model_info or {}).get("model", "-"),
+            _log_safe((model_info or {}).get("model", "-")),
             (model_info or {}).get("fallback", False),
         )
         return response
