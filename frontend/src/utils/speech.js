@@ -36,7 +36,15 @@ export function useVoiceInput({ lang = DEFAULT_VOICE_LANG, onInterim, onFinal, o
     const cleanup = useCallback(() => {
         clearTimeout(timerRef.current)
         timerRef.current = null
+        const rec = recRef.current
         recRef.current = null
+        // Detach handlers so a trailing `end` event from an errored or
+        // stopped recognizer can't fire stale onEnd/onresult callbacks.
+        if (rec) {
+            rec.onresult = null
+            rec.onend = null
+            rec.onerror = null
+        }
         setListening(false)
     }, [])
 
