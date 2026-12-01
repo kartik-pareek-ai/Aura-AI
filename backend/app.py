@@ -6,7 +6,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 from datetime import datetime
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, Response, stream_with_context
 from flask_cors import CORS
 import sys
 
@@ -30,7 +30,7 @@ if _env_path.exists():
                 k, v = line.split("=", 1)
                 os.environ.setdefault(k.strip(), v.strip())
 
-from chat_engine import process_message, get_welcome_message
+from chat_engine import process_message, process_message_stream, get_welcome_message
 from resume_analyzer import (
     analyze_resume,
     extract_text_from_file,
@@ -253,6 +253,62 @@ def create_app():
                 "message": "⚠️ AI response could not be generated at this moment. Please retry in a few seconds.",
                 "timestamp": datetime.utcnow().isoformat()
             }), 200
+
+    @app.route("/api/chat/stream", methods=["POST"])
+    def chat_stream():
+        """NDJSON streaming variant of /api/chat — same validation and rate
+        limit. Emits {"t":"delta","d":...} chunks then a final
+        {"t":"done",...} event carrying the full message and session state."""
+        if not check_rate_limit("chat", max_requests=30, window_seconds=60):
+            return jsonify({
+                "error": "Rate limit exceeded. Please wait a few seconds before sending another message."
+            }), 429
+
+        data = request.get_json() or {}
+        user_text = (data.get("message") or "").strip()
+        session_id = (data.get("session_id") or str(uuid.uuid4())).strip()
+        chat_history = data.get("chat_history") or []
+        session_data = data.get("session_data") or {}
+
+        if not user_text:
+            return jsonify({"error": "Message cannot be empty."}), 400
+        if len(user_text) > 2000:
+            return jsonify({"error": "Message is too long (maximum 2,000 characters)."}), 400
+
+        safe_history = []
+        for msg in chat_history[-10:]:
+            if isinstance(msg, dict) and "role" in msg and "content" in msg:
+                safe_history.append({
+                    "role": "user" if msg["role"] == "user" else "assistant",
+                    "content": str(msg["content"])[:1500]
+                })
+
+        def generate():
+            accumulated = ""
+            try:
+                for chunk in process_message_stream(user_text, session_data, safe_history):
+                    accumulated += chunk
+                    yield json.dumps({"t": "delta", "d": chunk}) + "\n"
+                yield json.dumps({
+                    "t": "done",
+                    "session_id": session_id,
+                    "message": accumulated,
+                    "session": session_data,
+                    "timestamp": datetime.utcnow().isoformat()
+                }) + "\n"
+            except Exception as e:
+                logger.error(f"Error streaming chat response: {e}")
+                yield json.dumps({
+                    "t": "error",
+                    "error": "AI response could not be generated at this moment. Please retry in a few seconds.",
+                    "timestamp": datetime.utcnow().isoformat()
+                }) + "\n"
+
+        return Response(
+            stream_with_context(generate()),
+            mimetype="application/x-ndjson",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+        )
 
     # -------------------------------------------------------------------------
     # Resume Analyzer & Builder

@@ -69,6 +69,85 @@ export const auraApi = {
         }),
     }),
 
+    // NDJSON streaming variant of /chat — resolves with the final "done"
+    // payload ({session_id, message, session, timestamp}); onDelta receives
+    // the accumulated reply text on every delta event.
+    sendMessageStream: async (sessionId, message, chatHistory = [], sessionData = {}, onDelta = null) => {
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+
+        let res
+        try {
+            res = await fetch(BASE + '/chat/stream', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    session_id: sessionId,
+                    message,
+                    chat_history: chatHistory.slice(-10),
+                    session_data: sessionData
+                }),
+                signal: controller.signal,
+            })
+        } catch (err) {
+            clearTimeout(timer)
+            if (err.name === 'AbortError') throw new Error('Request timed out. Please retry in a few moments.')
+            throw err
+        }
+
+        if (!res.ok || !res.body) {
+            clearTimeout(timer)
+            let errMsg = `Server error (${res.status})`
+            try { const e = await res.json(); errMsg = e.error || errMsg } catch (_) {}
+            throw new Error(errMsg)
+        }
+
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ''
+        let accumulated = ''
+        let donePayload = null
+        let streamError = null
+
+        const handleLine = (line) => {
+            if (!line) return
+            let ev
+            try { ev = JSON.parse(line) } catch (_) { return }
+            if (ev.t === 'delta' && typeof ev.d === 'string') {
+                accumulated += ev.d
+                if (onDelta) onDelta(accumulated)
+            } else if (ev.t === 'done') {
+                donePayload = ev
+            } else if (ev.t === 'error') {
+                streamError = new Error(ev.error || 'Stream failed.')
+            }
+        }
+
+        try {
+            while (true) {
+                const { done, value } = await reader.read()
+                if (done) break
+                buffer += decoder.decode(value, { stream: true })
+                let idx
+                while ((idx = buffer.indexOf('\n')) >= 0) {
+                    handleLine(buffer.slice(0, idx).trim())
+                    buffer = buffer.slice(idx + 1)
+                }
+            }
+            buffer += decoder.decode()
+            if (buffer.trim()) handleLine(buffer.trim())
+        } catch (err) {
+            clearTimeout(timer)
+            if (err.name === 'AbortError') throw new Error('Request timed out. Please retry in a few moments.')
+            throw err
+        }
+        clearTimeout(timer)
+
+        if (streamError) throw streamError
+        if (!donePayload) throw new Error('Stream ended before the reply completed.')
+        return donePayload
+    },
+
     analyzeResumeText: (text) => call('/resume/analyze', {
         method: 'POST',
         body: JSON.stringify({ text }),
