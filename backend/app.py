@@ -380,6 +380,7 @@ def create_app():
         if not interview_id or not answer:
             return jsonify({"error": "interview_id and answer are required."}), 400
 
+        prune_stale_interviews()
         if interview_id not in interview_sessions:
             return jsonify({"error": "Interview session expired or not found. Please start a new interview."}), 404
 

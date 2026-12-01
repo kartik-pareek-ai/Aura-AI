@@ -60,6 +60,7 @@ All endpoints live under `/api` on the Flask backend. Expensive routes are per-I
 |----------|--------|---------|
 | `/session/new` | POST | Create a stateless chat session + welcome message |
 | `/chat` | POST | Mentor reply with bounded history + session snapshot |
+| `/auth/me`, `/auth/logout` | GET/POST | Legacy auth stubs — always report guest/unauthenticated (no accounts by design) |
 | `/resume/analyze` | POST | Structured resume scoring (file upload or `text`) |
 | `/resume/build` | POST | Generate an ATS-optimized resume JSON |
 | `/jd/analyze` | POST | JD↔resume alignment: matched/missing skills, fit summary, interview focus topics |
@@ -72,6 +73,8 @@ All endpoints live under `/api` on the Flask backend. Expensive routes are per-I
 | `/recommendations` | POST | Prioritized learning resources |
 | `/skill-gap` | POST | Skill gap vs. a target role |
 | `/status`, `/health` | GET | Service status / health checks |
+
+Interview sessions are ephemeral: held in memory only, expire after 30 minutes of inactivity (enforced when answers are submitted and when a new interview starts), and are deleted when the interview completes.
 
 ## Quick start
 
@@ -92,7 +95,7 @@ npm run dev                 # → http://localhost:5173 (proxies /api to :5000)
 
 On Windows, `start.bat` runs both servers automatically.
 
-**Production:** set `ALLOWED_ORIGINS` in `backend/.env` and `VITE_API_URL` in `frontend/.env` before `npm run build`. Docker and Render blueprints are included.
+**Production:** set `ALLOWED_ORIGINS` in `backend/.env` and `VITE_API_URL` in `frontend/.env` before `npm run build`. Set `TRUST_PROXY=true` only when the backend sits behind a reverse proxy that overwrites `X-Forwarded-For` with the connecting client address (e.g., nginx `proxy_set_header X-Forwarded-For $remote_addr;`) and clients can reach the backend only through it. Docker and Render blueprints are included.
 
 ## Project structure
 
@@ -105,7 +108,9 @@ On Windows, `start.bat` runs both servers automatically.
 │   ├── roadmap_engine/   Roadmap generator, recommendation engine, milestone planner
 │   └── knowledge_base/   career_data.json — curated roles, roadmaps, resources
 ├── frontend/         React + Vite SPA
-│   └── src/              Pages, components, SessionContext (localStorage state), API client
+│   └── src/              Pages, components (incl. MilestonePlan), SessionContext
+│                         (localStorage state), API client, utils/exportPlan.js
+│                         (Markdown/PDF export builders)
 ├── Dockerfile · Procfile · render.yaml
 └── PRODUCT.md        Product/design context
 ```
