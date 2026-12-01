@@ -41,12 +41,21 @@ TEAM = [
     },
 ]
 
-_TEAM_QUERY_RE = re.compile(
-    r"(creator|creators|developer|developers|engineer|engineers|team\b|who\s+(built|made|created|developed)|"
-    r"built by|made by|created by|developed by|your\s+(maker|author|owner|creator)|"
-    r"kartik|pareek|vijay|dhakad|anubhav|joshi|anavjoshi|poornima)",
+# Strong signals (member names, "creator", Poornima) always indicate a team
+# question. Generic role words (engineer, developer, team, who built…) only
+# count when the message also references Aura/this app — otherwise ordinary
+# career questions like "how do I become a software engineer" would match.
+_STRONG_RE = re.compile(
+    r"(creator|creators|kartik|pareek|vijay|dhakad|anubhav|joshi|anavjoshi|poornima|"
+    r"on\s+the\s+team|your\s+team|who\s+\S*\s*team)",
     re.IGNORECASE,
 )
+_WEAK_RE = re.compile(
+    r"(developer|engineer|team\b|who\s+(built|made|created|developed)|"
+    r"built\s+by|made\s+by|created\s+by|developed\s+by|your\s+(maker|author|owner|creator))",
+    re.IGNORECASE,
+)
+_AURA_RE = re.compile(r"\b(aura|app|this|website|project|platform|you|your)\b", re.IGNORECASE)
 
 _GITHUB_FIELDS = ("login", "name", "bio", "company", "location", "blog",
                   "public_repos", "followers", "following", "created_at")
@@ -59,7 +68,10 @@ _FAIL_TTL = 300.0
 
 
 def is_team_query(text: str) -> bool:
-    return bool(_TEAM_QUERY_RE.search(text or ""))
+    t = text or ""
+    if _STRONG_RE.search(t):
+        return True
+    return bool(_WEAK_RE.search(t) and _AURA_RE.search(t))
 
 
 def _fetch_one(login: str, timeout: float) -> dict:
@@ -96,13 +108,17 @@ def fetch_github_profiles(timeout: float = 2.5) -> dict:
                 out[member["name"]] = profile
     except Exception as e:
         logger.debug(f"GitHub profile fetch failed: {e}")
-    if out:
-        _cache["at"], _cache["data"] = now, out
-    elif not _cache["data"]:
-        _cache["at"] = now  # cache the failure briefly
-    else:
-        # keep serving stale data but retry again after the failure TTL
+    # Merge fresh profiles over the cached snapshot so a single failed member
+    # keeps their stale entry instead of being dropped for an hour.
+    merged = {**_cache["data"], **out}
+    if len(out) == len(TEAM):
+        _cache["at"], _cache["data"] = now, merged
+    elif merged:
+        # partial or failed refresh — serve merged data, retry after failure TTL
         _cache["at"] = now - _CACHE_TTL + _FAIL_TTL
+        _cache["data"] = merged
+    elif not out:
+        _cache["at"] = now  # cache the failure briefly
     return _cache["data"]
 
 
