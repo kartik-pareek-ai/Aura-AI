@@ -642,9 +642,31 @@ h3 {
   }
 
   header,
+  aside,
+  nav,
   .no-print,
   .bg-orb {
     display: none !important;
+  }
+
+  /* The bounded app shell would clip long pages (e.g. roadmap PDF export);
+     restore natural document flow for print. */
+  .app-shell {
+    height: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  .app-shell-col {
+    display: block !important;
+    gap: 0 !important;
+  }
+  main {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
   }
 
   .print-only {
