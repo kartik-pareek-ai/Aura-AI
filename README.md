@@ -67,14 +67,14 @@ All endpoints live under `/api` on the Flask backend. Expensive routes are per-I
 | `/document/correct` | POST | Grammar/professional/academic document correction |
 | `/interview/start` | POST | Begin adaptive mock interview (`role`, `level`, `focus_area`) |
 | `/interview/answer` | POST | Submit an answer → structured feedback + next question |
-
-Interview sessions are ephemeral: held in memory only, expire after 30 minutes, and are deleted when the interview completes.
 | `/careers` | GET | Summary of all curated career roles |
 | `/roadmap` | POST | Semester-wise roadmap from the knowledge base |
 | `/roadmap/plan` | POST | AI milestone plan: phases → weeks → build tasks + checkpoints (KB fallback) |
 | `/recommendations` | POST | Prioritized learning resources |
 | `/skill-gap` | POST | Skill gap vs. a target role |
 | `/status`, `/health` | GET | Service status / health checks |
+
+Interview sessions are ephemeral: held in memory only, expire after 30 minutes of inactivity (enforced when answers are submitted and when a new interview starts), and are deleted when the interview completes.
 
 ## Quick start
 
@@ -95,7 +95,7 @@ npm run dev                 # → http://localhost:5173 (proxies /api to :5000)
 
 On Windows, `start.bat` runs both servers automatically.
 
-**Production:** set `ALLOWED_ORIGINS` in `backend/.env` and `VITE_API_URL` in `frontend/.env` before `npm run build`. Set `TRUST_PROXY=true` only when the backend sits behind a known reverse proxy. Docker and Render blueprints are included.
+**Production:** set `ALLOWED_ORIGINS` in `backend/.env` and `VITE_API_URL` in `frontend/.env` before `npm run build`. Set `TRUST_PROXY=true` only when the backend sits behind a reverse proxy that overwrites `X-Forwarded-For` with the connecting client address (e.g., nginx `proxy_set_header X-Forwarded-For $remote_addr;`) and clients can reach the backend only through it. Docker and Render blueprints are included.
 
 ## Project structure
 
