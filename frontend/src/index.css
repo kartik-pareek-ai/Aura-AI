@@ -196,9 +196,12 @@ body {
   color: var(--text-primary);
 }
 .seg-group .seg[aria-pressed="true"],
-.seg-group .seg.active {
+.seg-group .seg.active,
+.seg-group .seg[aria-pressed="true"]:hover,
+.seg-group .seg.active:hover {
   background: var(--primary);
   border-color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .glass-card-light {
