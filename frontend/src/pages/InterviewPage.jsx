@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target, ListChecks, AlertTriangle, FileDown, Printer } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
 import { interviewSummaryToMarkdown, downloadMarkdown } from '../utils/exportPlan'
@@ -27,6 +28,8 @@ const ScoreBadge = ({ score }) => {
 }
 
 export default function InterviewPage() {
+    const location = useLocation()
+    const autoStarted = useRef(false)
     const [phase, setPhase] = useState('setup') 
     const [role, setRole] = useState('Software Engineer')
     const [level, setLevel] = useState('Fresher (0-1 yr)')
@@ -44,10 +47,14 @@ export default function InterviewPage() {
     const [summary, setSummary] = useState(null)
     const [error, setError] = useState('')
 
-    const startInterview = async () => {
+    const startInterview = async (preset = null) => {
+        const startRole = preset?.role || role
+        const startLevel = preset?.level || level
+        const startFocus = preset?.focusArea ?? focusArea
+        setRole(startRole); setLevel(startLevel); setFocusArea(startFocus)
         setLoading(true); setError('')
         try {
-            const data = await auraApi.startInterview(role, level.split(' ')[0], focusArea.trim())
+            const data = await auraApi.startInterview(startRole, startLevel.split(' ')[0], startFocus.trim())
             setInterviewId(data.interview_id)
             setCurrentQ(data.question || '')
             setQNum(data.question_num || 1)
@@ -96,6 +103,21 @@ export default function InterviewPage() {
     const handleKeyDown = (e) => {
         if (e.key === 'Enter' && e.ctrlKey) submitAnswer()
     }
+
+    // Pre-seed from navigation state (e.g. "Start focused interview" on the
+    // resume/JD page) and optionally auto-start the session.
+    useEffect(() => {
+        const s = location.state
+        if (!s || autoStarted.current) return
+        if (s.role) setRole(s.role)
+        if (s.level) setLevel(s.level)
+        if (s.focusArea) setFocusArea(s.focusArea)
+        if (s.autostart) {
+            autoStarted.current = true
+            startInterview({ role: s.role, level: s.level, focusArea: s.focusArea || '' })
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     const gradeColor = { green: 'var(--success)', blue: 'var(--info)', yellow: 'var(--warning)', red: 'var(--danger)' }
 
