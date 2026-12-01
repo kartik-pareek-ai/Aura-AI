@@ -99,7 +99,7 @@ const SectionCard = ({ title, icon: Icon, color, children, onAdd, addLabel }) =>
 
 const ResumePreview = ({ data, aiResult, template }) => {
     const { personal = {}, experience = [], education = [], skills = [], projects = [], certifications = [] } = data
-    const colors = { modern: '#1d7347', classic: '#1E3A5F', minimal: '#374151', creative: '#d97706' }
+    const colors = { modern: '#1d7347', classic: '#1E3A5F', minimal: '#374151', creative: '#92400e' }
     const accent = colors[template] || colors.modern
 
     const summary = aiResult?.professional_summary || ''
@@ -305,9 +305,19 @@ export default function ResumeBuilderPage() {
         if (!printContent) return
         const win = window.open('', '_blank')
         win.document.write(`<!DOCTYPE html><html><head><title>Resume - ${personal.name}</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
         <style>body{margin:0;padding:0;} @media print{body{margin:0;}}</style>
         </head><body>${printContent}</body></html>`)
-        win.document.close(); win.focus(); win.print()
+        win.document.close()
+        const doPrint = () => { win.focus(); win.print() }
+        if (win.document.fonts && win.document.fonts.ready) {
+            win.document.fonts.ready.then(doPrint)
+            setTimeout(doPrint, 3000)
+        } else {
+            doPrint()
+        }
     }
 
     const data = { personal, experience, education, skills, projects, certifications }
