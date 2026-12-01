@@ -311,10 +311,17 @@ export default function ResumeBuilderPage() {
         <style>body{margin:0;padding:0;} @media print{body{margin:0;}}</style>
         </head><body>${printContent}</body></html>`)
         win.document.close()
-        const doPrint = () => { win.focus(); win.print() }
+        let printed = false
+        let fallback
+        const doPrint = () => {
+            if (printed) return
+            printed = true
+            clearTimeout(fallback)
+            win.focus(); win.print()
+        }
+        fallback = setTimeout(doPrint, 3000)
         if (win.document.fonts && win.document.fonts.ready) {
             win.document.fonts.ready.then(doPrint)
-            setTimeout(doPrint, 3000)
         } else {
             doPrint()
         }
