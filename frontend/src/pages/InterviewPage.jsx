@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target, ListChecks, AlertTriangle, FileDown, Printer } from 'lucide-react'
+import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target, ListChecks, AlertTriangle, FileDown, Printer, Volume2, Square } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
 import { interviewSummaryToMarkdown, downloadMarkdown } from '../utils/exportPlan'
 import { SegPill, MagneticButton, CountUp, RiseTitle, SpringBar } from '../components/motion/MotionPrimitives.jsx'
+import { useVoiceInput, speakText, stopSpeaking, speechSynthesisSupported } from '../utils/speech.js'
+import MicButton, { VoiceLangSelect, useVoiceLang } from '../components/VoiceControls.jsx'
 
 const CAREER_FIELDS = [
     'Software Engineer', 'Data Scientist', 'AI/ML Engineer', 'Full Stack Developer',
@@ -47,6 +49,10 @@ export default function InterviewPage() {
     const [history, setHistory] = useState([])
     const [summary, setSummary] = useState(null)
     const [error, setError] = useState('')
+    const [speaking, setSpeaking] = useState(false)
+    const [voiceLang, setVoiceLang] = useVoiceLang()
+    const answerBaseRef = useRef('')
+    const answerFinalsRef = useRef('')
 
     const startInterview = async (preset = null) => {
         const startRole = preset?.role || role
@@ -116,6 +122,54 @@ export default function InterviewPage() {
     const handleKeyDown = (e) => {
         if (e.key === 'Enter' && e.ctrlKey) submitAnswer()
     }
+
+    const joinParts = (...parts) => parts.map(p => (p || '').trim()).filter(Boolean).join(' ')
+
+    // Dictation into the answer box — appends speech to whatever is typed,
+    // never auto-submits so the candidate can review first.
+    const answerVoice = useVoiceInput({
+        lang: voiceLang,
+        onInterim: (partial) => setAnswer(joinParts(answerBaseRef.current, answerFinalsRef.current, partial)),
+        onFinal: (seg) => {
+            answerFinalsRef.current = joinParts(answerFinalsRef.current, seg)
+            setAnswer(joinParts(answerBaseRef.current, answerFinalsRef.current))
+        },
+        onEnd: () => {
+            setAnswer(joinParts(answerBaseRef.current, answerFinalsRef.current))
+            answerFinalsRef.current = ''
+            answerBaseRef.current = ''
+        },
+    })
+
+    const toggleSpeak = () => {
+        if (speaking) { stopSpeaking(); setSpeaking(false); return }
+        if (!currentQ || !speechSynthesisSupported) return
+        const ok = speakText(currentQ, {
+            lang: voiceLang === 'hi-IN' ? 'hi-IN' : 'en-IN',
+            onEnd: () => setSpeaking(false),
+        })
+        if (ok) setSpeaking(true)
+    }
+
+    const toggleAnswerVoice = () => {
+        if (answerVoice.listening) { answerVoice.stop(); return }
+        if (loading) return
+        answerBaseRef.current = answer.trim()
+        answerFinalsRef.current = ''
+        setAnswer(answerBaseRef.current)
+        answerVoice.start()
+    }
+
+    // Abort (not stop) on question change/unmount — detaches handlers so
+    // trailing recognition events can't write the old question's dictation
+    // into the next answer or fire callbacks after unmount.
+    useEffect(() => {
+        stopSpeaking()
+        setSpeaking(false)
+        answerVoice.abort()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentQ])
+    useEffect(() => () => { stopSpeaking(); answerVoice.abort() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
     // Pre-seed from navigation state (e.g. "Start focused interview" on the
     // resume/JD page) and optionally auto-start the session.
@@ -248,6 +302,22 @@ export default function InterviewPage() {
                                         {qMeta.focus}
                                     </span>
                                 )}
+                                {speechSynthesisSupported && (
+                                    <button
+                                        onClick={toggleSpeak}
+                                        aria-label={speaking ? 'Stop reading question' : 'Read question aloud'}
+                                        title={speaking ? 'Stop reading' : 'Read question aloud'}
+                                        className="ml-auto flex items-center gap-1.5 text-[11px] font-semibold rounded-full px-2.5 py-1 transition-colors"
+                                        style={{
+                                            color: speaking ? 'var(--danger)' : 'var(--text-muted)',
+                                            background: speaking ? 'rgba(var(--danger-rgb),0.1)' : 'rgba(var(--line-rgb),0.05)',
+                                            border: `1px solid ${speaking ? 'rgba(var(--danger-rgb),0.35)' : 'var(--border-subtle)'}`,
+                                        }}
+                                    >
+                                        {speaking ? <Square size={11} fill="currentColor" /> : <Volume2 size={12} />}
+                                        {speaking ? 'Stop' : 'Listen'}
+                                    </button>
+                                )}
                             </div>
                             <p style={{ color: 'var(--text-primary)', fontSize: '1.05rem', lineHeight: 1.65, fontWeight: 500 }}>{currentQ}</p>
                         </div>
@@ -315,6 +385,23 @@ export default function InterviewPage() {
                             <p style={{ color: 'var(--danger-soft)', fontSize: '0.85rem' }}>{error}</p>
                         </div>
                     )}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.6rem' }}>
+                        <span style={{ color: 'var(--text-dim)', fontSize: '0.78rem' }}>
+                            {answerVoice.listening ? 'Listening… tap mic to stop' : 'Type or speak your answer (English, Hindi, Hinglish)'}
+                        </span>
+                        {answerVoice.supported && (
+                            <span className="flex items-center gap-1.5">
+                                <VoiceLangSelect lang={voiceLang} onChange={setVoiceLang} />
+                                <MicButton
+                                    listening={answerVoice.listening}
+                                    onClick={toggleAnswerVoice}
+                                    disabled={loading}
+                                    dim={36}
+                                    size={15}
+                                />
+                            </span>
+                        )}
+                    </div>
                     <textarea value={answer} onChange={e => setAnswer(e.target.value)}
                         onKeyDown={handleKeyDown}
                         placeholder="Type your answer here… (English or Hindi)&#10;&#10;Tip: press Ctrl+Enter to submit"
