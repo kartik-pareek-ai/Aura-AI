@@ -11,6 +11,7 @@ import ResumePage from './pages/ResumePage.jsx'
 import ResumeBuilderPage from './pages/ResumeBuilderPage.jsx'
 import DocEditorPage from './pages/DocCorrectorPage.jsx'
 import InterviewPage from './pages/InterviewPage.jsx'
+import HistoryPage from './pages/HistoryPage.jsx'
 
 export default function App() {
     return (
@@ -31,6 +32,7 @@ export default function App() {
                             <Route path="/doc-editor" element={<DocEditorPage />} />
                             <Route path="/doc-corrector" element={<DocEditorPage />} />
                             <Route path="/interview" element={<InterviewPage />} />
+                            <Route path="/history" element={<HistoryPage />} />
                             <Route path="/careers" element={<CareersPage />} />
                             <Route path="/roadmaps" element={<RoadmapsPage />} />
                             <Route path="/about" element={<AboutPage />} />

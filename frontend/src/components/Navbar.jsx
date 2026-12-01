@@ -88,6 +88,13 @@ export default function Navbar() {
                                 >
                                     Career Database
                                 </NavLink>
+                                <NavLink
+                                    to="/history"
+                                    onClick={() => setMoreOpen(false)}
+                                    className="block px-4 py-2 text-[13px] text-cream-300 hover:bg-[rgba(244,239,228,0.05)] hover:text-cream-100"
+                                >
+                                    History & Progress
+                                </NavLink>
                                 <div className="my-1.5 border-t border-[rgba(244,239,228,0.08)]" />
                                 <NavLink
                                     to="/about"
@@ -131,6 +138,7 @@ export default function Navbar() {
                         ['/roadmaps', 'Learning Roadmaps'],
                         ['/doc-editor', 'Document Corrector'],
                         ['/careers', 'Career Database'],
+                        ['/history', 'History & Progress'],
                     ].map(([to, label]) => (
                         <NavLink
                             key={to}

@@ -31,10 +31,17 @@ if _env_path.exists():
                 os.environ.setdefault(k.strip(), v.strip())
 
 from chat_engine import process_message, get_welcome_message
-from resume_analyzer import analyze_resume
+from resume_analyzer import (
+    analyze_resume,
+    extract_text_from_file,
+    is_allowed_file,
+    MIN_RESUME_TEXT_CHARS,
+    MAX_RESUME_TEXT_CHARS,
+)
 from resume_builder import build_resume
 from doc_corrector import correct_document
 from interview_engine import start_interview_session, get_next_question, evaluate_answer
+import history_store
 
 
 def create_app():
@@ -276,6 +283,89 @@ def create_app():
         except Exception as e:
             logger.error(f"Resume analysis failure: {e}")
             return jsonify({"error": "Failed to analyze resume. Please verify the document and try again."}), 500
+
+    # -------------------------------------------------------------------------
+    # Resume text extraction (preview before analysis)
+    # -------------------------------------------------------------------------
+    @app.route("/api/resume/extract", methods=["POST"])
+    def resume_extract():
+        if not check_rate_limit("resume_extract", max_requests=10, window_seconds=60):
+            return jsonify({"error": "Too many extraction requests. Please wait a moment."}), 429
+
+        file = request.files.get("file")
+        if not file or not file.filename:
+            return jsonify({"error": "No file selected."}), 400
+        if not is_allowed_file(file.filename):
+            return jsonify({"error": "Unsupported file format. Please upload a PDF, DOCX, or TXT file."}), 400
+
+        content = file.read()
+        if len(content) > 3 * 1024 * 1024:
+            return jsonify({"error": "File exceeds the 3MB maximum size limit."}), 413
+
+        try:
+            text = extract_text_from_file(content, file.filename)
+        except Exception as e:
+            logger.warning(f"Resume extraction failed for {file.filename}: {e}")
+            text = ""
+
+        if len(text.strip()) < MIN_RESUME_TEXT_CHARS:
+            return jsonify({
+                "error": "Could not extract readable text from this file. It may be a scanned image, password-protected, or corrupted — try pasting the text directly."
+            }), 422
+
+        bounded = text.strip()[:MAX_RESUME_TEXT_CHARS]
+        return jsonify({
+            "filename": file.filename[:200],
+            "text": bounded,
+            "char_count": len(bounded),
+        })
+
+    # -------------------------------------------------------------------------
+    # Anonymous workspace history (progress tracking)
+    # -------------------------------------------------------------------------
+    def _workspace_id():
+        ws = request.headers.get("X-Workspace-Id", "")
+        return ws if history_store.valid_workspace_id(ws) else None
+
+    @app.route("/api/history", methods=["GET"])
+    def history_list():
+        ws = _workspace_id()
+        if not ws:
+            return jsonify({"error": "Missing or invalid X-Workspace-Id header."}), 400
+        kind = request.args.get("kind") or None
+        if kind and kind not in history_store.ALLOWED_KINDS:
+            return jsonify({"error": "Unknown history kind."}), 400
+        try:
+            limit = int(request.args.get("limit", 50))
+        except (TypeError, ValueError):
+            limit = 50
+        return jsonify({"events": history_store.list_events(ws, kind=kind, limit=limit)})
+
+    @app.route("/api/history", methods=["POST"])
+    def history_record():
+        if not check_rate_limit("history_write", max_requests=30, window_seconds=60):
+            return jsonify({"error": "History write rate limit reached."}), 429
+        ws = _workspace_id()
+        if not ws:
+            return jsonify({"error": "Missing or invalid X-Workspace-Id header."}), 400
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Request body must be a JSON object."}), 400
+        kind = data.get("kind")
+        payload = data.get("payload")
+        try:
+            event_id = history_store.record_event(ws, kind, payload)
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+        return jsonify({"id": event_id, "stored": True}), 201
+
+    @app.route("/api/history", methods=["DELETE"])
+    def history_clear():
+        ws = _workspace_id()
+        if not ws:
+            return jsonify({"error": "Missing or invalid X-Workspace-Id header."}), 400
+        deleted = history_store.clear_workspace(ws)
+        return jsonify({"deleted": deleted})
 
     @app.route("/api/resume/build", methods=["POST"])
     def build_resume_route():

@@ -100,7 +100,16 @@ export default function MilestonePlan({ careerRole }) {
         try {
             const data = await auraApi.getRoadmapPlan(careerRole, weeks, focusArea.trim())
             if (data.error) setError(data.error)
-            else setPlan(data)
+            else {
+                setPlan(data)
+                auraApi.recordHistory('roadmap_plan', {
+                    career_role: data.career_role,
+                    total_weeks: data.total_weeks,
+                    focus_area: focusArea.trim(),
+                    generated_by: data.generated_by,
+                    phase_count: (data.phases || []).length,
+                }).catch(() => {})
+            }
         } catch (e) {
             setError(e.message || 'Could not generate the plan. Please try again.')
         }
