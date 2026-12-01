@@ -3,7 +3,10 @@ import { Mic, Square } from 'lucide-react'
 import { VOICE_LANGS, DEFAULT_VOICE_LANG } from '../utils/speech.js'
 
 const storedLang = () => {
-    try { return localStorage.getItem('aura-voice-lang') || DEFAULT_VOICE_LANG } catch { return DEFAULT_VOICE_LANG }
+    try {
+        const v = localStorage.getItem('aura-voice-lang')
+        return VOICE_LANGS.some(l => l.code === v) ? v : DEFAULT_VOICE_LANG
+    } catch { return DEFAULT_VOICE_LANG }
 }
 
 export function useVoiceLang() {

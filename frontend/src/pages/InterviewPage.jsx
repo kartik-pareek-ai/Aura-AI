@@ -160,14 +160,16 @@ export default function InterviewPage() {
         answerVoice.start()
     }
 
-    // Stop any playback/dictation when the question changes or page unmounts.
+    // Abort (not stop) on question change/unmount — detaches handlers so
+    // trailing recognition events can't write the old question's dictation
+    // into the next answer or fire callbacks after unmount.
     useEffect(() => {
         stopSpeaking()
         setSpeaking(false)
-        answerVoice.stop()
+        answerVoice.abort()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [currentQ])
-    useEffect(() => () => { stopSpeaking(); answerVoice.stop() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => () => { stopSpeaking(); answerVoice.abort() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
     // Pre-seed from navigation state (e.g. "Start focused interview" on the
     // resume/JD page) and optionally auto-start the session.

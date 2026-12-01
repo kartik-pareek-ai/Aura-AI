@@ -93,12 +93,26 @@ export function useVoiceInput({ lang = DEFAULT_VOICE_LANG, onInterim, onFinal, o
         else start()
     }, [start, stop])
 
-    useEffect(() => () => {
+    /* Hard abort — detaches handlers BEFORE aborting so the browser's
+       trailing `end`/`result` events can't fire stale callbacks (e.g.
+       auto-send after unmount, or dictation leaking into the next question). */
+    const abort = useCallback(() => {
+        const rec = recRef.current
+        recRef.current = null
         clearTimeout(timerRef.current)
-        try { recRef.current?.abort() } catch { }
+        timerRef.current = null
+        if (rec) {
+            rec.onresult = null
+            rec.onend = null
+            rec.onerror = null
+            try { rec.abort() } catch { }
+        }
+        setListening(false)
     }, [])
 
-    return { supported: speechRecognitionSupported, listening, start, stop, toggle }
+    useEffect(() => () => abort(), [abort])
+
+    return { supported: speechRecognitionSupported, listening, start, stop, toggle, abort }
 }
 
 /* --- Text-to-speech for reading interview questions aloud --- */

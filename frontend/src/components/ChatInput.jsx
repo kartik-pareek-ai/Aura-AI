@@ -47,7 +47,7 @@ export default function ChatInput() {
                 send(composed)
                 textareaRef.current?.focus()
             } else {
-                setText(base)
+                setText(heard && composed ? composed : base)
             }
         },
     })
@@ -105,10 +105,10 @@ export default function ChatInput() {
                     rows={1}
                     className="flex-1 bg-transparent text-[14px] text-[color:var(--text-primary)] placeholder:text-[color:var(--text-dim)]/70 px-3 py-2 outline-none resize-none max-h-32 leading-relaxed"
                 />
-                {voice.supported && !isTyping && (
+                {voice.supported && (
                     <>
-                        <VoiceLangSelect lang={lang} onChange={setLang} className="hidden sm:block self-center" />
-                        <MicButton listening={voice.listening} onClick={toggleVoice} />
+                        {!isTyping && <VoiceLangSelect lang={lang} onChange={setLang} className="hidden sm:block self-center" />}
+                        {(!isTyping || voice.listening) && <MicButton listening={voice.listening} onClick={toggleVoice} />}
                     </>
                 )}
                 <button
