@@ -65,6 +65,7 @@ export default function ChatInput() {
         if (isTyping) return
         baseRef.current = text.trim()
         finalsRef.current = ''
+        heardRef.current = false
         setText(baseRef.current)
         voice.start()
     }
