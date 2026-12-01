@@ -60,6 +60,8 @@ export function Magnetic({ children, strength = 0.35, className = '', style }) {
     const sx = useSpring(x, { stiffness: 260, damping: 26 })
     const sy = useSpring(y, { stiffness: 260, damping: 26 })
 
+    useEffect(() => { if (reduced) { x.set(0); y.set(0) } }, [reduced, x, y])
+
     const handleMove = (e) => {
         const el = ref.current
         if (!el || reduced || e.pointerType === 'touch') return
@@ -103,6 +105,8 @@ export function MagneticButton({ children, className = '', style, strength = 0.3
     const y = useMotionValue(0)
     const sx = useSpring(x, { stiffness: 260, damping: 26 })
     const sy = useSpring(y, { stiffness: 260, damping: 26 })
+
+    useEffect(() => { if (reduced) { x.set(0); y.set(0) } }, [reduced, x, y])
 
     const handleMove = (e) => {
         if (disabled || reduced || e.pointerType === 'touch') return
