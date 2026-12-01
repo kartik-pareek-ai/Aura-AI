@@ -10,6 +10,8 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import sys
 
+import telemetry
+
 # Structured server-side logging
 logging.basicConfig(
     level=logging.INFO,
@@ -107,8 +109,41 @@ def create_app():
             interview_timestamps.pop(iid, None)
 
     # -------------------------------------------------------------------------
+    # Request tracing & telemetry
+    # -------------------------------------------------------------------------
+    @app.before_request
+    def _trace_begin():
+        request.request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        request._started_at = time.time()
+        telemetry.begin_model_call()
+
+    @app.after_request
+    def _trace_end(response):
+        latency_ms = (time.time() - getattr(request, "_started_at", time.time())) * 1000
+        response.headers["X-Request-ID"] = getattr(request, "request_id", "")
+        telemetry.record_request(request.method, request.path, response.status_code, latency_ms)
+
+        model_info = telemetry.current_model_info()
+        # Structured log — never includes request/response bodies or user content
+        logger.info(
+            "request_id=%s method=%s path=%s status=%s latency_ms=%.1f model=%s fallback=%s",
+            getattr(request, "request_id", "-"),
+            request.method,
+            request.path,
+            response.status_code,
+            latency_ms,
+            (model_info or {}).get("model", "-"),
+            (model_info or {}).get("fallback", False),
+        )
+        return response
+
+    # -------------------------------------------------------------------------
     # Health & System Endpoints
     # -------------------------------------------------------------------------
+    @app.route("/api/metrics", methods=["GET"])
+    def metrics():
+        return jsonify({"service": "Aura AI", "metrics": telemetry.snapshot()})
+
     @app.route("/api/status", methods=["GET"])
     def root():
         return jsonify({
