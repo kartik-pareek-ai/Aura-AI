@@ -108,7 +108,7 @@ export default function ChatWindow() {
                 <MessageBubble key={msg.id} message={msg} />
             ))}
 
-            {isTyping && <TypingIndicator />}
+            {isTyping && !messages.some(m => m.streaming) && <TypingIndicator />}
 
             <div ref={endRef} />
         </div>

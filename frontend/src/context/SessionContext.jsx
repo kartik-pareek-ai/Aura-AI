@@ -232,30 +232,118 @@ export function SessionProvider({ children }) {
                 content: m.content
             }))
 
-            const data = await auraApi.sendMessage(currentId, trimmed, historyForApi, conv.session_data || {})
-
-            const botMsg = {
-                id: 'bot-' + Date.now(),
-                role: 'assistant',
-                content: data.message || 'I could not generate a response. Please try again.',
-                timestamp: data.timestamp || new Date().toISOString()
-            }
-
+            // Placeholder assistant bubble that streams tokens into it
+            const botMsgId = 'bot-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)
             setConversations(prev => {
                 const target = prev.find(c => c.id === currentId)
                 if (!target) return prev
                 const other = prev.filter(c => c.id !== currentId)
-                const finalConv = {
+                const withBot = {
                     ...target,
                     updatedAt: Date.now(),
-                    messages: [...target.messages, botMsg],
-                    session_data: data.session ? { ...target.session_data, ...data.session } : target.session_data
+                    messages: [...target.messages, {
+                        id: botMsgId,
+                        role: 'assistant',
+                        content: '',
+                        streaming: true,
+                        timestamp: new Date().toISOString()
+                    }]
                 }
-                const updatedList = [finalConv, ...other].slice(0, MAX_CONVERSATIONS)
+                const updatedList = [withBot, ...other].slice(0, MAX_CONVERSATIONS)
                 persistConversations(updatedList)
                 return updatedList
             })
-            setIsConnected(true)
+
+            // Throttled flush so markdown re-renders stay smooth (~20fps max)
+            let streamedText = ''
+            let flushTimer = null
+            const flushStream = () => {
+                flushTimer = null
+                const snapshot = streamedText
+                setConversations(prev => prev.map(c => c.id !== currentId ? c : {
+                    ...c,
+                    messages: c.messages.map(m => m.id === botMsgId
+                        ? { ...m, content: snapshot }
+                        : m)
+                }))
+            }
+            const onDelta = (accumulated) => {
+                streamedText = accumulated
+                if (!flushTimer) flushTimer = setTimeout(flushStream, 50)
+            }
+            const clearFlushTimer = () => {
+                if (flushTimer) { clearTimeout(flushTimer); flushTimer = null }
+            }
+            const removePlaceholder = () => setConversations(prev => {
+                const target = prev.find(c => c.id === currentId)
+                if (!target) return prev
+                const other = prev.filter(c => c.id !== currentId)
+                const cleaned = {
+                    ...target,
+                    messages: target.messages.filter(m => m.id !== botMsgId)
+                }
+                const updatedList = [cleaned, ...other].slice(0, MAX_CONVERSATIONS)
+                persistConversations(updatedList)
+                return updatedList
+            })
+
+            let data = null
+            try {
+                data = await auraApi.sendMessageStream(
+                    currentId, trimmed, historyForApi, conv.session_data || {}, onDelta
+                )
+            } catch (_) {
+                data = null // streaming unavailable/failed -> JSON fallback below
+            }
+
+            if (data) {
+                clearFlushTimer()
+                flushStream()
+                const finalText = data.message || streamedText || 'I could not generate a response. Please try again.'
+                setConversations(prev => {
+                    const target = prev.find(c => c.id === currentId)
+                    if (!target) return prev
+                    const other = prev.filter(c => c.id !== currentId)
+                    const finalConv = {
+                        ...target,
+                        updatedAt: Date.now(),
+                        messages: target.messages.map(m => m.id === botMsgId
+                            ? { ...m, content: finalText, streaming: false, timestamp: data.timestamp || new Date().toISOString() }
+                            : m),
+                        session_data: data.session ? { ...target.session_data, ...data.session } : target.session_data
+                    }
+                    const updatedList = [finalConv, ...other].slice(0, MAX_CONVERSATIONS)
+                    persistConversations(updatedList)
+                    return updatedList
+                })
+                setIsConnected(true)
+            } else {
+                // Non-streaming fallback keeps the same contract as before
+                clearFlushTimer()
+                removePlaceholder()
+                const fallback = await auraApi.sendMessage(currentId, trimmed, historyForApi, conv.session_data || {})
+                const botMsg = {
+                    id: 'bot-' + Date.now(),
+                    role: 'assistant',
+                    content: fallback.message || 'I could not generate a response. Please try again.',
+                    timestamp: fallback.timestamp || new Date().toISOString()
+                }
+                setConversations(prev => {
+                    const target = prev.find(c => c.id === currentId)
+                    if (!target) return prev
+                    const other = prev.filter(c => c.id !== currentId)
+                    const finalConv = {
+                        ...target,
+                        updatedAt: Date.now(),
+                        messages: [...target.messages, botMsg],
+                        session_data: fallback.session ? { ...target.session_data, ...fallback.session } : target.session_data
+                    }
+                    const updatedList = [finalConv, ...other].slice(0, MAX_CONVERSATIONS)
+                    persistConversations(updatedList)
+                    return updatedList
+                })
+                setIsConnected(true)
+            }
         } catch (err) {
             setIsConnected(false)
             const errMsg = err.message?.includes('429')
@@ -275,7 +363,7 @@ export function SessionProvider({ children }) {
                 const other = prev.filter(c => c.id !== currentId)
                 const finalConv = {
                     ...target,
-                    messages: [...target.messages, errorMsg]
+                    messages: [...target.messages.filter(m => !m.streaming), errorMsg]
                 }
                 const updatedList = [finalConv, ...other].slice(0, MAX_CONVERSATIONS)
                 persistConversations(updatedList)

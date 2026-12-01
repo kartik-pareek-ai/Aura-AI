@@ -277,21 +277,11 @@ def clean_model_output(text: str) -> str:
     return text
 
 
-def ask_groq(
-    user_message: str,
-    student_context: dict = None,
-    chat_history: list = None,
-    system_override: str = None,
-    max_tokens: int = 600,
-    temperature: float = 0.7,
-    max_input_length: int = MAX_INPUT_LENGTH,
-    task: str = "deep"
-) -> str | None:
-    client = _get_groq_client()
-    if not client:
-        return None
-
-    # Guard against excessively large user input
+def _build_messages(user_message: str, student_context: dict = None,
+                    chat_history: list = None, system_override: str = None,
+                    max_input_length: int = MAX_INPUT_LENGTH):
+    """Build the bounded system+history+user message list shared by ask_groq
+    and ask_groq_stream. Returns None when the user message is empty."""
     bounded_user_message = (user_message or "").strip()[:max_input_length]
     if not bounded_user_message:
         return None
@@ -328,6 +318,35 @@ def ask_groq(
                     messages.append({"role": role, "content": content})
 
     messages.append({"role": "user", "content": bounded_user_message})
+    return messages
+
+
+def _record_model(model_name: str, model_index: int):
+    try:
+        from telemetry import record_model_usage
+        record_model_usage(model_name, used_fallback=model_index > 0)
+    except Exception:
+        pass
+
+
+def ask_groq(
+    user_message: str,
+    student_context: dict = None,
+    chat_history: list = None,
+    system_override: str = None,
+    max_tokens: int = 600,
+    temperature: float = 0.7,
+    max_input_length: int = MAX_INPUT_LENGTH,
+    task: str = "deep"
+) -> str | None:
+    client = _get_groq_client()
+    if not client:
+        return None
+
+    messages = _build_messages(user_message, student_context, chat_history,
+                               system_override, max_input_length)
+    if messages is None:
+        return None
 
     # Task-routed model chain; retries only transient errors, then falls back
     # to the next model in the chain (429 / timeout / 5xx).
@@ -345,11 +364,7 @@ def ask_groq(
                 raw_reply = response.choices[0].message.content or ""
                 cleaned = clean_model_output(raw_reply)
                 if cleaned:
-                    try:
-                        from telemetry import record_model_usage
-                        record_model_usage(model_name, used_fallback=model_index > 0)
-                    except Exception:
-                        pass
+                    _record_model(model_name, model_index)
                     return cleaned
                 break
             except Exception as e:
@@ -366,6 +381,108 @@ def ask_groq(
 
     logger.error("All Groq fallback models failed to respond.")
     return None
+
+
+THINK_OPEN = "<think>"
+THINK_CLOSE = "</think>"
+
+
+def _iter_stream_deltas(stream):
+    for chunk in stream:
+        try:
+            delta = chunk.choices[0].delta.content or ""
+        except Exception:
+            delta = ""
+        if delta:
+            yield delta
+
+
+def _filter_think_stream(deltas):
+    """Yield text deltas with a leading <think>...</think> reasoning block
+    suppressed. Buffers only until it can decide whether the reply opens
+    with a think tag; mid-stream tags are passed through (reasoning models
+    emit them at the start)."""
+    buffer = ""
+    mode = "detect"  # detect -> think -> stream
+    for delta in deltas:
+        if mode == "stream":
+            yield delta
+            continue
+        buffer += delta
+        while buffer:
+            if mode == "detect":
+                if buffer.startswith(THINK_OPEN):
+                    mode = "think"
+                    buffer = buffer[len(THINK_OPEN):]
+                    continue
+                if len(buffer) < len(THINK_OPEN) and THINK_OPEN.startswith(buffer):
+                    break  # possible partial tag, wait for more input
+                mode = "stream"
+                out, buffer = buffer, ""
+                yield out
+            else:  # think
+                idx = buffer.find(THINK_CLOSE)
+                if idx == -1:
+                    # keep only a tail that could hold a partial close tag
+                    keep = len(THINK_CLOSE) - 1
+                    buffer = buffer[-keep:] if len(buffer) > keep else buffer
+                    break
+                buffer = buffer[idx + len(THINK_CLOSE):]
+                mode = "detect"
+    if mode == "detect" and buffer:
+        yield buffer
+    # an unterminated think block at EOF is dropped, never emitted
+
+
+def ask_groq_stream(
+    user_message: str,
+    student_context: dict = None,
+    chat_history: list = None,
+    system_override: str = None,
+    max_tokens: int = 600,
+    temperature: float = 0.7,
+    max_input_length: int = MAX_INPUT_LENGTH,
+    task: str = "fast"
+):
+    """Generator yielding cleaned text deltas for a chat reply.
+
+    Shares the task-routed model chain and fallback rules with ask_groq:
+    a model is only abandoned before any output is produced; once deltas
+    flow, that stream is committed to (a mid-stream failure ends the
+    generator rather than restarting with a partial reply)."""
+    client = _get_groq_client()
+    if not client:
+        return
+
+    messages = _build_messages(user_message, student_context, chat_history,
+                               system_override, max_input_length)
+    if messages is None:
+        return
+
+    model_chain = _model_chain_for_task(task)
+    for model_index, model_name in enumerate(model_chain):
+        produced = False
+        try:
+            stream = client.chat.completions.create(
+                model=model_name,
+                messages=messages,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                stream=True,
+            )
+            for delta in _filter_think_stream(_iter_stream_deltas(stream)):
+                produced = True
+                yield delta
+            if produced:
+                _record_model(model_name, model_index)
+                return
+            # empty stream -> try the next model in the chain
+        except Exception as e:
+            if produced:
+                return  # keep the partial reply; never restart mid-stream
+            logger.warning(f"Groq stream model {model_name} failed: {type(e).__name__}")
+
+    logger.error("All Groq streaming models failed to respond.")
 
 
 def analyze_resume_with_groq(resume_text: str) -> str | None:

@@ -1,5 +1,5 @@
 from typing import Tuple
-from groq_client import ask_groq
+from groq_client import ask_groq, ask_groq_stream
 
 ROLE_DISPLAY = {
     "data_scientist": "Data Scientist",
@@ -122,10 +122,13 @@ Keep it structured, encouraging, and tailored."""
         return f"✅ **Profile Complete, {name}!**\n\nSemester: **{sem}** | Goal: **{goal}** | Study: **{hours} hrs/week**\n\nAsk any question or type **'roadmap'** to begin! 🚀"
 
 
-def process_message(user_text: str, session_data: dict, chat_history: list = None) -> Tuple[str, dict]:
+def _pre_llm_dispatch(user_text: str, session_data: dict):
+    """Handle empty input, reset commands, and profile-collection turns.
+    Returns (text, session_data, handled) — when handled is False the caller
+    should forward user_text to the LLM."""
     user_text = user_text.strip()
     if not user_text:
-        return ("Please enter a message to begin.", session_data)
+        return ("Please enter a message to begin.", session_data, True)
 
     if user_text.lower() in ["start", "begin", "setup", "profile", "restart", "reset", "shuru", "profile setup"]:
         session_data["profiling_step"] = 0
@@ -135,13 +138,29 @@ def process_message(user_text: str, session_data: dict, chat_history: list = Non
         session_data["career_goal_text"] = None
         session_data["current_semester"] = 1
         session_data["known_languages"] = []
-        return ("Let's set up your profile!\n\n" + PROFILING_QUESTIONS[0], session_data)
+        return ("Let's set up your profile!\n\n" + PROFILING_QUESTIONS[0], session_data, True)
 
     if not session_data.get("profiling_complete", False) and session_data.get("profiling_step", 0) > 0:
-        return handle_profiling(session_data, user_text)
+        text, session_data = handle_profiling(session_data, user_text)
+        return (text, session_data, True)
+
+    return (None, session_data, False)
+
+
+def _llm_fallback_text(session_data: dict) -> str:
+    name_prefix = f"**{session_data.get('name', '')}**, " if session_data.get("name") else ""
+    return (
+        f"🤔 {name_prefix}AI service is currently responding slowly. Please retry in a moment or explore our Roadmaps & Resume tools."
+    )
+
+
+def process_message(user_text: str, session_data: dict, chat_history: list = None) -> Tuple[str, dict]:
+    text, session_data, handled = _pre_llm_dispatch(user_text, session_data)
+    if handled:
+        return (text, session_data)
 
     groq_response = ask_groq(
-        user_message=user_text,
+        user_message=user_text.strip(),
         student_context=session_data,
         chat_history=chat_history or [],
         task="fast"
@@ -150,8 +169,30 @@ def process_message(user_text: str, session_data: dict, chat_history: list = Non
     if groq_response:
         return (groq_response, session_data)
 
-    name_prefix = f"**{session_data.get('name', '')}**, " if session_data.get("name") else ""
-    return (
-        f"🤔 {name_prefix}AI service is currently responding slowly. Please retry in a moment or explore our Roadmaps & Resume tools.",
-        session_data
-    )
+    return (_llm_fallback_text(session_data), session_data)
+
+
+def process_message_stream(user_text: str, session_data: dict, chat_history: list = None):
+    """Generator yielding reply text chunks for a chat turn.
+
+    Local turns (empty input, reset commands, profiling questions) yield
+    their full reply as a single chunk; LLM turns stream deltas from
+    ask_groq_stream. session_data is mutated in place for profiling turns,
+    so callers can read it after iteration completes."""
+    text, session_data, handled = _pre_llm_dispatch(user_text, session_data)
+    if handled:
+        yield text
+        return session_data
+
+    accumulated = ""
+    for chunk in ask_groq_stream(
+        user_message=user_text.strip(),
+        student_context=session_data,
+        chat_history=chat_history or [],
+        task="fast"
+    ):
+        accumulated += chunk
+        yield chunk
+
+    if not accumulated:
+        yield _llm_fallback_text(session_data)

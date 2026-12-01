@@ -40,6 +40,7 @@ React SPA (Vite + Tailwind)  ──REST/JSON──▶  Flask API (stateless)  �
 - **Stateless-by-default backend, stateful-feeling frontend.** Chat flows stay stateless — history and session data are sent as bounded snapshots and the SPA owns conversation persistence via `localStorage` (up to 10 conversations, 7-day retention). The single exception is opt-in progress history: result summaries (scores, gaps, grades — never raw resume/JD text) are stored server-side in a small SQLite file (`backend/database/history.db`, stdlib `sqlite3`) keyed by an anonymous per-browser workspace id sent as `X-Workspace-Id` — no accounts, capped at 50 events per workspace, 16 KB payloads. On multi-instance deployments this file must live on shared/persistent storage for history to be consistent.
 - **Single AI gateway.** Every feature funnels through `groq_client.py → ask_groq()`, which centralizes system prompts, input bounding, history trimming, and retry on transient 429/503s — one file to swap providers. Requests are routed by task complexity: reasoning-heavy work (resume/JD analysis, roadmaps, interview evaluation) uses `GROQ_MODEL_DEEP` (default `openai/gpt-oss-120b`), while low-latency work (chat, document correction, question generation) uses `GROQ_MODEL_FAST` (default `openai/gpt-oss-20b`). Each task automatically falls back to the other tier's model on rate limits, timeouts, or 5xx errors; setting `GROQ_MODELS` restores a single legacy fallback chain for all tasks.
 - **Request telemetry.** Every request gets an `X-Request-ID` (echoed in the response and structured logs), and `/api/metrics` reports uptime, request/error counts, error rate, model-fallback count, and latency — in-memory counters only, never request content.
+- **Streaming chat.** `/api/chat/stream` emits newline-delimited JSON deltas so the mentor reply renders token-by-token; `<think>` reasoning blocks are filtered before anything reaches the client, and the same task-routed model fallback applies (a model is only swapped before its first token).
 - **Version-controlled knowledge base.** `career_data.json` holds curated career roles, semester roadmaps, skills, salaries, and resources — data, not user data, so static JSON beats a database here.
 - **Security by default.** Secrets in `.env` (git-ignored), per-IP rate limiting on expensive endpoints (client IP derived from `request.remote_addr`; `X-Forwarded-For` is honored only when `TRUST_PROXY=true` enables ProxyFix for a known proxy hop), 3 MB per-file cap (4 MB request ceiling covering multipart overhead) with extension + content validation, DOCX decompression-size guard, strict file-type validation, production CORS allowlist, structured logging without sensitive data.
 - **Structured LLM contracts.** Resume scoring, interview Q&A, JD alignment, and milestone plans all request strict JSON schemas from Groq, parsed via shared safe-extraction helpers with per-field sanitization — and each feature keeps a legacy/free-text or knowledge-base fallback so the app degrades gracefully instead of failing.
@@ -62,6 +63,7 @@ All endpoints live under `/api` on the Flask backend. Expensive routes are per-I
 |----------|--------|---------|
 | `/session/new` | POST | Create a stateless chat session + welcome message |
 | `/chat` | POST | Mentor reply with bounded history + session snapshot |
+| `/chat/stream` | POST | Same contract as `/chat`, streamed as NDJSON (`delta` events + final `done`); the UI falls back to `/chat` automatically |
 | `/auth/me`, `/auth/logout` | GET/POST | Legacy auth stubs — always report guest/unauthenticated (no accounts by design) |
 | `/resume/analyze` | POST | Structured resume scoring (file upload or `text`) |
 | `/resume/extract` | POST | Extract editable text from a PDF/DOCX/TXT resume (≤3 MB) before analysis |
@@ -116,13 +118,15 @@ All backend settings live in `backend/.env` (copy from `.env.example`). Notable 
 
 ### Tests & CI
 
-The backend ships a `pytest` suite (`backend/tests/`) covering schema sanitization, JD/resume validation guards, the adaptive interview flow, roadmap KB fallback, model-fallback behavior, and the metrics endpoint — all Groq calls are mocked, so tests run offline:
+The backend ships a `pytest` suite (`backend/tests/`) covering schema sanitization, JD/resume validation guards, the adaptive interview flow, roadmap KB fallback, model-fallback behavior, streaming (`think`-tag filtering, NDJSON endpoint), and the metrics endpoint — all Groq calls are mocked, so tests run offline:
 
 ```bash
 cd backend
 pip install -r requirements-dev.txt
 python -m pytest tests/ -v
 ```
+
+`tests/test_eval_harness.py` is a golden-dataset evaluation harness: deterministic fake-model fixtures (strong vs. weak resume, JD, and interview answers) verify that structured outputs stay schema-valid, scores stay in bounds and improve monotonically with input quality, and every analyzer falls back cleanly when the model is unavailable or returns malformed JSON.
 
 A GitHub Actions workflow (`.github/workflows/ci.yml`) runs `compileall` + `pytest` and `npm ci && npm run build` on every pull request and push to `main`.
 
