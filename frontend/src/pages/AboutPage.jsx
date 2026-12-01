@@ -1,4 +1,4 @@
-import { Heart, Sparkles, Code2, Cpu, Database, Layout, ShieldCheck, ArrowRight, Github, ExternalLink } from 'lucide-react'
+import { Heart, Sparkles, Code2, Cpu, Database, Layout, ShieldCheck, ArrowRight, Github, ExternalLink, Atom, Zap, Palette, FlaskConical, Brain, Plug, Compass, HardDrive } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 const ARCHITECTURE_HIGHLIGHTS = [
@@ -25,14 +25,14 @@ const ARCHITECTURE_HIGHLIGHTS = [
 ]
 
 const TECH_STACK = [
-    { name: 'React 18', category: 'Frontend', icon: '⚛️' },
-    { name: 'Vite 5', category: 'Build Tool', icon: '⚡' },
-    { name: 'Tailwind CSS', category: 'Styling', icon: '🎨' },
-    { name: 'Python Flask', category: 'Backend API', icon: '🐍' },
-    { name: 'Groq GPT-OSS', category: 'AI Inference', icon: '🧠' },
-    { name: 'REST APIs', category: 'Architecture', icon: '🔌' },
-    { name: 'React Router', category: 'Navigation', icon: '🧭' },
-    { name: 'localStorage', category: 'Client Sessions', icon: '💾' }
+    { name: 'React 18', category: 'Frontend', Icon: Atom },
+    { name: 'Vite 5', category: 'Build Tool', Icon: Zap },
+    { name: 'Tailwind CSS', category: 'Styling', Icon: Palette },
+    { name: 'Python Flask', category: 'Backend API', Icon: FlaskConical },
+    { name: 'Groq GPT-OSS', category: 'AI Inference', Icon: Brain },
+    { name: 'REST APIs', category: 'Architecture', Icon: Plug },
+    { name: 'React Router', category: 'Navigation', Icon: Compass },
+    { name: 'localStorage', category: 'Client Sessions', Icon: HardDrive }
 ]
 
 const TEAM_MEMBERS = [
@@ -77,7 +77,7 @@ export default function AboutPage() {
                     Team Project
                 </div>
                 <h1 className="font-serif text-5xl sm:text-6xl mb-4 tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                    About Aura <em className="text-ember-400">AI</em>
+                    About Aura AI
                 </h1>
                 <p className="text-lg max-w-2xl mx-auto text-zinc-400 leading-relaxed">
                     An advanced, multilingual AI career mentorship and intelligence platform designed and engineered from scratch.
@@ -124,7 +124,7 @@ export default function AboutPage() {
             {/* System Architecture Highlights */}
             <div className="mb-16">
                 <h2 className="text-2xl font-black text-center text-white mb-2">
-                    🛠️ Engineering & Architecture
+                    Engineering & Architecture
                 </h2>
                 <p className="text-center text-sm text-zinc-400 mb-8 max-w-lg mx-auto">
                     Built for performance, scalability, and seamless recruiter demonstrations.
@@ -145,12 +145,12 @@ export default function AboutPage() {
             {/* Tech Stack Grid */}
             <div className="mb-16">
                 <h2 className="text-2xl font-black text-center text-white mb-6">
-                    ⚡ Technology Stack
+                    Technology Stack
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {TECH_STACK.map(tech => (
-                        <div key={tech.name} className="glass-card p-4 rounded-xl text-center border border-zinc-800/80">
-                            <div className="text-2xl mb-1.5">{tech.icon}</div>
+                        <div key={tech.name} className="glass-card card-lift p-4 rounded-xl text-center border border-zinc-800/80">
+                            <tech.Icon size={22} className="mx-auto mb-1.5" color="var(--primary)" />
                             <div className="font-bold text-sm text-white">{tech.name}</div>
                             <div className="text-[11px] text-zinc-400">{tech.category}</div>
                         </div>

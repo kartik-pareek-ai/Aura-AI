@@ -1,10 +1,19 @@
 import { useNavigate, NavLink } from 'react-router-dom'
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle, Code2, Landmark, HeartPulse, TrendingUp, Scale, Palette } from 'lucide-react'
+
+const CATEGORY_ICONS = {
+    'Technology': Code2,
+    'Government': Landmark,
+    'Healthcare': HeartPulse,
+    'Finance & Business': TrendingUp,
+    'Law': Scale,
+    'Design & Media': Palette,
+}
 
 const ALL_CAREERS = [
-    
+
     {
-        category: '💻 Technology', items: [
+        category: 'Technology', items: [
             { key: 'ai_engineer', title: 'AI Engineer', desc: 'Build intelligent systems, LLMs, computer vision & NLP.', tags: ['Python', 'PyTorch', 'LLMs'] },
             { key: 'ml_engineer', title: 'ML Engineer', desc: 'Design, train and deploy machine learning models at scale.', tags: ['Scikit-learn', 'MLOps', 'AWS'] },
             { key: 'data_scientist', title: 'Data Scientist', desc: 'Derive insights from data using statistics & visualization.', tags: ['Pandas', 'SQL', 'Tableau'] },
@@ -17,7 +26,7 @@ const ALL_CAREERS = [
     },
     
     {
-        category: '🏛️ Government', items: [
+        category: 'Government', items: [
             { key: 'upsc_ias', title: 'UPSC / IAS', desc: 'Civil services — the most prestigious government career in India.', tags: ['UPSC', 'GS', 'CSAT'] },
             { key: 'ssc_banking', title: 'SSC / Banking', desc: 'Government sector: SSC CGL, IBPS PO, SBI Clerk and more.', tags: ['Quant', 'Reasoning', 'English'] },
             { key: 'defence_nda', title: 'Defence (NDA/CDS)', desc: 'Join Indian Army, Navy, or Air Force as an officer.', tags: ['NDA', 'CDS', 'Physical Fitness'] },
@@ -25,7 +34,7 @@ const ALL_CAREERS = [
     },
     
     {
-        category: '🏥 Healthcare', items: [
+        category: 'Healthcare', items: [
             { key: 'mbbs_doctor', title: 'Doctor (MBBS)', desc: 'Medical career — NEET preparation, MBBS, specialization.', tags: ['NEET', 'Biology', 'AIIMS'] },
             { key: 'pharmacy', title: 'Pharmacy', desc: 'Drug development, clinical pharmacy, and pharmaceutical industry.', tags: ['Pharmacology', 'D.Pharm', 'B.Pharm'] },
             { key: 'nursing', title: 'Nursing', desc: 'Patient care, hospital management, global nursing opportunities.', tags: ['GNM', 'B.Sc Nursing', 'NCLEX'] },
@@ -33,7 +42,7 @@ const ALL_CAREERS = [
     },
     
     {
-        category: '💰 Finance & Business', items: [
+        category: 'Finance & Business', items: [
             { key: 'ca_finance', title: 'CA / Finance', desc: 'Chartered Accountant — the gold standard in Indian finance.', tags: ['ICAI', 'Taxation', 'Audit'] },
             { key: 'mba', title: 'MBA', desc: 'Management degree — IIM, CAT, marketing, HR, consulting.', tags: ['CAT', 'GMAT', 'Strategy'] },
             { key: 'investment_banking', title: 'Investment Banking', desc: 'CFA, equity research, M&A, and Wall Street tracks.', tags: ['CFA', 'Excel', 'Financial Modeling'] },
@@ -41,13 +50,13 @@ const ALL_CAREERS = [
     },
     
     {
-        category: '⚖️ Law', items: [
+        category: 'Law', items: [
             { key: 'lawyer_llb', title: 'Lawyer (LLB)', desc: 'Corporate law, criminal law, or judiciary preparation.', tags: ['CLAT', 'Bar Exam', 'Moot Court'] },
         ]
     },
     
     {
-        category: '🎨 Design & Media', items: [
+        category: 'Design & Media', items: [
             { key: 'ux_ui_designer', title: 'UX/UI Designer', desc: 'Design beautiful, user-friendly digital products.', tags: ['Figma', 'Adobe XD', 'Prototyping'] },
             { key: 'content_creator', title: 'Content Creator', desc: 'YouTube, blogs, social media — digital media career paths.', tags: ['SEO', 'Video Editing', 'Social Media'] },
             { key: 'journalist', title: 'Journalism / PR', desc: 'News reporting, digital journalism, public relations.', tags: ['BJMC', 'Reporting', 'PR Tools'] },
@@ -73,27 +82,19 @@ export default function CareersPage() {
 
             {ALL_CAREERS.map((section, si) => (
                 <div key={section.category} style={{ marginBottom: '2.5rem' }}>
-                    <h2 style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '1.05rem', marginBottom: '1rem', paddingBottom: '0.4rem', borderBottom: '1px solid var(--border-subtle)' }}>
-                        {section.category}
+                    {(() => { const CatIcon = CATEGORY_ICONS[section.category] || Code2; return (
+                    <h2 className="flex items-center gap-2" style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '1.05rem', marginBottom: '1rem', paddingBottom: '0.4rem', borderBottom: '1px solid var(--border-subtle)' }}>
+                        <CatIcon size={16} /> {section.category}
                     </h2>
+                    )})()}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {section.items.map((career, i) => {
                             const color = COLORS[(si + i) % COLORS.length]
                             return (
                                 <div
                                     key={career.key}
-                                    className="glass-card"
-                                    style={{ padding: '1.25rem', cursor: 'pointer', transition: 'all 0.25s', borderColor: 'var(--border-subtle)' }}
-                                    onMouseEnter={e => {
-                                        e.currentTarget.style.borderColor = color
-                                        e.currentTarget.style.transform = 'translateY(-4px)'
-                                        e.currentTarget.style.boxShadow = `0 8px 24px ${color}15`
-                                    }}
-                                    onMouseLeave={e => {
-                                        e.currentTarget.style.borderColor = 'var(--border-subtle)'
-                                        e.currentTarget.style.transform = 'translateY(0)'
-                                        e.currentTarget.style.boxShadow = 'var(--shadow-sm)'
-                                    }}
+                                    className="glass-card card-lift"
+                                    style={{ padding: '1.25rem', cursor: 'pointer' }}
                                     onClick={() => navigate(`/chat`)}
                                 >
                                     <h3 style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.95rem', marginBottom: '0.35rem' }}>{career.title}</h3>

@@ -169,15 +169,11 @@ export default function InterviewPage() {
 
                     <div style={{ marginBottom: '1.75rem' }}>
                         <label style={{ color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: 600, display: 'block', marginBottom: '0.5rem' }}>Experience Level</label>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                        <div className="flex flex-wrap gap-2" role="group" aria-label="Experience level">
                             {LEVELS.map(l => (
-                                <button key={l} onClick={() => setLevel(l)}
-                                    style={{
-                                        padding: '0.7rem', borderRadius: 10, border: `1px solid ${level === l ? 'var(--primary)' : 'var(--border-input)'}`,
-                                        background: level === l ? 'var(--bg-card)' : 'var(--bg-secondary)', color: level === l ? 'var(--primary)' : 'var(--text-muted)',
-                                        cursor: 'pointer', fontSize: '0.85rem', fontFamily: 'Figtree, sans-serif', fontWeight: level === l ? 600 : 400, transition: 'all 0.2s',
-                                        boxShadow: level === l ? 'var(--shadow-sm)' : 'none'
-                                    }}>
+                                <button key={l} onClick={() => setLevel(l)} aria-pressed={level === l}
+                                    className={`seg ${level === l ? 'active' : ''}`}
+                                    style={{ flex: '1 1 auto' }}>
                                     {l}
                                 </button>
                             ))}
@@ -223,9 +219,11 @@ export default function InterviewPage() {
             <div style={{ maxWidth: 720, margin: '0 auto' }}>
                 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                    <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 500 }}>🎯 {role} — {level.split(' ')[0]}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ color: 'var(--primary)', fontSize: '0.85rem', fontWeight: 600 }}>Q{qNum} of {totalQ}</span>
+                    <span className="flex items-center gap-1.5" style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 500 }}>
+                        <Target size={13} color="var(--primary)" /> {role} — {level.split(' ')[0]}
+                    </span>
+                    <div className="flex items-center gap-2">
+                        <span className="tnum" style={{ color: 'var(--primary)', fontSize: '0.85rem', fontWeight: 600 }}>Q{qNum} of {totalQ}</span>
                         <div style={{ width: 100, height: 6, borderRadius: 3, background: 'var(--border-subtle)' }}>
                             <div style={{ width: `${(qNum / totalQ) * 100}%`, height: '100%', borderRadius: 3, background: 'var(--primary)', transition: 'width 0.5s' }} />
                         </div>
@@ -348,9 +346,9 @@ export default function InterviewPage() {
                     <h2 style={{ color: 'var(--text-primary)', fontSize: '1.6rem', fontWeight: 800, marginBottom: '0.5rem' }}>Interview Complete!</h2>
                     <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>{role} — {level.split(' ')[0]}</p>
 
-                    <div style={{
+                    <div className="tnum" style={{
                         fontSize: '4rem', fontWeight: 800, fontFamily: 'Figtree, sans-serif', color: gradeColor[summary.grade_color] || '#F59E0B',
-                        marginBottom: '0.5rem'
+                        marginBottom: '0.5rem', lineHeight: 1.1
                     }}>
                         {summary.overall_score}%
                     </div>

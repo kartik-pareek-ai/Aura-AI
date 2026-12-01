@@ -71,7 +71,7 @@ export default function RoadmapCard({ item, isLast }) {
             }}>
                 <div className="flex items-center justify-between mb-2">
                     <div>
-                        <span style={{ fontSize: '0.72rem', color: '#7d7464', fontWeight: 500 }}>
+                        <span className="tnum" style={{ fontSize: '0.72rem', color: '#7d7464', fontWeight: 500 }}>
                             Semester {item.semester}
                         </span>
                         <h4 style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--text-primary)', marginTop: '1px' }}>

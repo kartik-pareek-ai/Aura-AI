@@ -15,7 +15,7 @@ function WeekRow({ week }) {
                     minWidth: 34, height: 24, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     background: 'rgba(232,137,47,0.12)', border: '1px solid rgba(232,137,47,0.3)',
                     color: '#f0c084', fontSize: '0.72rem', fontWeight: 700
-                }}>W{week.week}</span>
+                }} className="tnum">W{week.week}</span>
                 <span style={{ color: 'var(--text-primary)', fontSize: '0.85rem', fontWeight: 600 }}>{week.focus}</span>
             </div>
             {week.topics?.length > 0 && (
@@ -65,7 +65,7 @@ function PhaseCard({ phase, index, defaultOpen }) {
                     background: 'rgba(232,137,47,0.12)', border: '1px solid rgba(232,137,47,0.3)',
                     color: '#f0c084', fontSize: '0.8rem', fontWeight: 700,
                     display: 'flex', alignItems: 'center', justifyContent: 'center'
-                }}>{index + 1}</span>
+                }} className="tnum">{index + 1}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', color: 'var(--text-primary)', fontWeight: 700, fontSize: '0.95rem' }}>{phase.title}</span>
                     {phase.summary && (
@@ -78,7 +78,7 @@ function PhaseCard({ phase, index, defaultOpen }) {
                     fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-dim)',
                     background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
                     borderRadius: 20, padding: '3px 10px', flexShrink: 0
-                }}>{phase.weeks?.length || 0} weeks</span>
+                }} className="tnum">{phase.weeks?.length || 0} weeks</span>
                 <ChevronDown size={16} color="var(--text-muted)" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease', flexShrink: 0 }} />
             </button>
             <div className={open ? 'mp-weeks' : 'mp-weeks mp-weeks-hidden'}>
@@ -123,7 +123,7 @@ export default function MilestonePlan({ careerRole }) {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'flex-end' }}>
                     <div style={{ flex: '1 1 200px' }}>
                         <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>
-                            Weeks available: <span style={{ color: 'var(--primary)' }}>{weeks}</span>
+                            Weeks available: <span className="tnum" style={{ color: 'var(--primary)' }}>{weeks}</span>
                         </label>
                         <input
                             type="range" min={4} max={26} step={1} value={weeks}
