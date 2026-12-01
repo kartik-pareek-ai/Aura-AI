@@ -1,7 +1,10 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { AnimatePresence } from 'motion/react'
+import { MotionPage } from './components/motion/MotionPrimitives.jsx'
 import { Toaster } from 'react-hot-toast'
 import { SessionProvider } from './context/SessionContext.jsx'
 import Navbar from './components/Navbar.jsx'
+import MobileNav from './components/MobileNav.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ChatPage from './pages/ChatPage.jsx'
 import CareersPage from './pages/CareersPage.jsx'
@@ -12,6 +15,27 @@ import ResumeBuilderPage from './pages/ResumeBuilderPage.jsx'
 import DocEditorPage from './pages/DocCorrectorPage.jsx'
 import InterviewPage from './pages/InterviewPage.jsx'
 import HistoryPage from './pages/HistoryPage.jsx'
+
+function AnimatedRoutes() {
+    const location = useLocation()
+    return (
+        <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
+                <Route path="/" element={<MotionPage><HomePage /></MotionPage>} />
+                <Route path="/chat" element={<MotionPage className="h-full"><ChatPage /></MotionPage>} />
+                <Route path="/resume" element={<MotionPage><ResumePage /></MotionPage>} />
+                <Route path="/resume/build" element={<MotionPage><ResumeBuilderPage /></MotionPage>} />
+                <Route path="/doc-editor" element={<MotionPage><DocEditorPage /></MotionPage>} />
+                <Route path="/doc-corrector" element={<MotionPage><DocEditorPage /></MotionPage>} />
+                <Route path="/interview" element={<MotionPage><InterviewPage /></MotionPage>} />
+                <Route path="/history" element={<MotionPage><HistoryPage /></MotionPage>} />
+                <Route path="/careers" element={<MotionPage><CareersPage /></MotionPage>} />
+                <Route path="/roadmaps" element={<MotionPage><RoadmapsPage /></MotionPage>} />
+                <Route path="/about" element={<MotionPage><AboutPage /></MotionPage>} />
+            </Routes>
+        </AnimatePresence>
+    )
+}
 
 export default function App() {
     return (
@@ -24,19 +48,8 @@ export default function App() {
                 <div className="relative z-10 min-h-screen flex flex-col">
                     <Navbar />
                     <main className="flex-1">
-                        <Routes>
-                            <Route path="/" element={<HomePage />} />
-                            <Route path="/chat" element={<ChatPage />} />
-                            <Route path="/resume" element={<ResumePage />} />
-                            <Route path="/resume/build" element={<ResumeBuilderPage />} />
-                            <Route path="/doc-editor" element={<DocEditorPage />} />
-                            <Route path="/doc-corrector" element={<DocEditorPage />} />
-                            <Route path="/interview" element={<InterviewPage />} />
-                            <Route path="/history" element={<HistoryPage />} />
-                            <Route path="/careers" element={<CareersPage />} />
-                            <Route path="/roadmaps" element={<RoadmapsPage />} />
-                            <Route path="/about" element={<AboutPage />} />
-                        </Routes>
+                        <AnimatedRoutes />
+                        <MobileNav />
                     </main>
                 </div>
 

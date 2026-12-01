@@ -204,6 +204,18 @@ body {
   color: var(--primary-ink);
 }
 
+/* Motion SegPill — text-only active state; the layoutId pill span
+   supplies the ember background so it can animate between buttons. */
+.seg-spring-on {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--primary-ink) !important;
+}
+.seg-spring-on:hover {
+  color: var(--primary-ink) !important;
+  border-color: transparent !important;
+}
+
 .glass-card-light {
   background: rgba(38, 33, 27, 0.6);
   backdrop-filter: blur(14px);

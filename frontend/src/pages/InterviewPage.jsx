@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { Mic, Send, Trophy, CheckCircle, ChevronRight, Loader, RotateCcw, Target, ListChecks, AlertTriangle, FileDown, Printer } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
 import { interviewSummaryToMarkdown, downloadMarkdown } from '../utils/exportPlan'
+import { SegPill, MagneticButton, CountUp, RiseTitle, SpringBar } from '../components/motion/MotionPrimitives.jsx'
 
 const CAREER_FIELDS = [
     'Software Engineer', 'Data Scientist', 'AI/ML Engineer', 'Full Stack Developer',
@@ -142,7 +143,8 @@ export default function InterviewPage() {
                         <Target size={26} color="var(--primary)" />
                     </div>
                     <h1 className="logo-text" style={{ fontSize: '2rem', display: 'block', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                        Mock <span className="logo-text-ai">Interview</span>
+                        <RiseTitle text="Mock" />{' '}
+                        <RiseTitle text="Interview" className="logo-text-ai" delay={0.12} />
                     </h1>
                     <p style={{ color: 'var(--text-muted)' }}>AI-powered mock interview for any career field — get scored + feedback</p>
                 </div>
@@ -171,11 +173,10 @@ export default function InterviewPage() {
                         <label style={{ color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: 600, display: 'block', marginBottom: '0.5rem' }}>Experience Level</label>
                         <div className="flex flex-wrap gap-2" role="group" aria-label="Experience level">
                             {LEVELS.map(l => (
-                                <button key={l} onClick={() => setLevel(l)} aria-pressed={level === l}
-                                    className={`seg ${level === l ? 'active' : ''}`}
-                                    style={{ flex: '1 1 auto' }}>
+                                <SegPill key={l} id="interview-level-pill" active={level === l}
+                                    onClick={() => setLevel(l)} style={{ flex: '1 1 auto' }}>
                                     {l}
-                                </button>
+                                </SegPill>
                             ))}
                         </div>
                     </div>
@@ -203,10 +204,10 @@ export default function InterviewPage() {
                         </div>
                     )}
 
-                    <button onClick={startInterview} disabled={loading} className="btn-primary"
+                    <MagneticButton onClick={startInterview} disabled={loading} className="btn-primary"
                         style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.9rem', fontSize: '1rem' }}>
                         {loading ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Preparing questions...</> : <><ChevronRight size={18} />Start Mock Interview</>}
-                    </button>
+                    </MagneticButton>
                 </div>
             </div>
             <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
@@ -224,9 +225,7 @@ export default function InterviewPage() {
                     </span>
                     <div className="flex items-center gap-2">
                         <span className="tnum" style={{ color: 'var(--primary)', fontSize: '0.85rem', fontWeight: 600 }}>Q{qNum} of {totalQ}</span>
-                        <div style={{ width: 100, height: 6, borderRadius: 3, background: 'var(--border-subtle)' }}>
-                            <div style={{ width: `${(qNum / totalQ) * 100}%`, height: '100%', borderRadius: 3, background: 'var(--primary)', transition: 'width 0.5s' }} />
-                        </div>
+                        <SpringBar value={qNum} max={totalQ} height={6} style={{ width: 100, borderRadius: 3 }} />
                     </div>
                 </div>
 
@@ -350,7 +349,7 @@ export default function InterviewPage() {
                         fontSize: '4rem', fontWeight: 800, fontFamily: 'Figtree, sans-serif', color: gradeColor[summary.grade_color] || '#F59E0B',
                         marginBottom: '0.5rem', lineHeight: 1.1
                     }}>
-                        {summary.overall_score}%
+                        <CountUp value={summary.overall_score} suffix="%" />
                     </div>
                     <div style={{ fontSize: '1.2rem', fontWeight: 700, color: gradeColor[summary.grade_color], marginBottom: '0.3rem' }}>{summary.grade}</div>
                     <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginBottom: '2rem' }}>{summary.message}</p>

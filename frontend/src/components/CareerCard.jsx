@@ -1,4 +1,5 @@
-import { TrendingUp, DollarSign, BarChart3, Cpu, Bot, Globe, ShieldCheck, Target } from 'lucide-react'
+import { TrendingUp, DollarSign, BarChart3, Cpu, Bot, Globe, ShieldCheck, Target, ArrowUpRight } from 'lucide-react'
+import { motion } from 'motion/react'
 import SkillBadge from './SkillBadge.jsx'
 
 const ROLE_ICONS = {
@@ -12,10 +13,13 @@ const ROLE_ICONS = {
 export default function CareerCard({ career, onClick }) {
     const Icon = ROLE_ICONS[career.key] || Target
     return (
-        <div
+        <motion.div
             onClick={() => onClick && onClick(career)}
-            className="glass-card card-lift p-5 cursor-pointer"
+            className="glass-card group p-5 cursor-pointer"
             style={{ position: 'relative', overflow: 'hidden' }}
+            whileHover={{ y: -4 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 26 }}
         >
 
             <div className="flex items-start justify-between mb-3">
@@ -54,6 +58,11 @@ export default function CareerCard({ career, onClick }) {
                     <SkillBadge key={skill} name={skill} />
                 ))}
             </div>
-        </div>
+
+            <ArrowUpRight
+                size={16}
+                className="absolute bottom-4 right-4 text-cream-500 opacity-0 group-hover:opacity-100 group-hover:text-ember-300 group-hover:rotate-45 transition-all duration-300"
+            />
+        </motion.div>
     )
 }

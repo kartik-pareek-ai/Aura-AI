@@ -1,6 +1,34 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
+import { motion } from 'motion/react'
 import { Menu, X, ArrowUpRight, ChevronDown } from 'lucide-react'
+
+const NAV_SPRING = { type: 'spring', bounce: 0, duration: 0.4 }
+
+function NavItem({ to, children, end }) {
+    return (
+        <NavLink
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+                `relative px-3 py-1.5 rounded-lg transition-colors ${isActive ? 'text-ember-300' : 'text-cream-500 hover:text-cream-100'}`
+            }
+        >
+            {({ isActive }) => (
+                <>
+                    {isActive && (
+                        <motion.span
+                            layoutId="nav-active-pill"
+                            className="absolute inset-0 rounded-lg bg-ember-400/10"
+                            transition={NAV_SPRING}
+                        />
+                    )}
+                    <span className="relative">{children}</span>
+                </>
+            )}
+        </NavLink>
+    )
+}
 
 export default function Navbar() {
     const [menuOpen, setMenuOpen] = useState(false)
@@ -19,38 +47,10 @@ export default function Navbar() {
 
                 {/* Desktop Nav */}
                 <div className="hidden md:flex items-center gap-1 text-[13px] font-medium">
-                    <NavLink
-                        to="/chat"
-                        className={({ isActive }) =>
-                            `px-3 py-1.5 rounded-lg transition-colors ${isActive ? 'text-ember-300 bg-ember-400/10' : 'text-cream-500 hover:text-cream-100'}`
-                        }
-                    >
-                        Mentor
-                    </NavLink>
-                    <NavLink
-                        to="/resume"
-                        className={({ isActive }) =>
-                            `px-3 py-1.5 rounded-lg transition-colors ${isActive ? 'text-ember-300 bg-ember-400/10' : 'text-cream-500 hover:text-cream-100'}`
-                        }
-                    >
-                        Resume Studio
-                    </NavLink>
-                    <NavLink
-                        to="/interview"
-                        className={({ isActive }) =>
-                            `px-3 py-1.5 rounded-lg transition-colors ${isActive ? 'text-ember-300 bg-ember-400/10' : 'text-cream-500 hover:text-cream-100'}`
-                        }
-                    >
-                        Mock Interview
-                    </NavLink>
-                    <NavLink
-                        to="/roadmaps"
-                        className={({ isActive }) =>
-                            `px-3 py-1.5 rounded-lg transition-colors ${isActive ? 'text-ember-300 bg-ember-400/10' : 'text-cream-500 hover:text-cream-100'}`
-                        }
-                    >
-                        Roadmaps
-                    </NavLink>
+                    <NavItem to="/chat">Mentor</NavItem>
+                    <NavItem to="/resume">Resume Studio</NavItem>
+                    <NavItem to="/interview">Mock Interview</NavItem>
+                    <NavItem to="/roadmaps">Roadmaps</NavItem>
 
                     {/* More popover */}
                     <div className="relative ml-1"

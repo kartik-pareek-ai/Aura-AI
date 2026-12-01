@@ -1,5 +1,6 @@
 import { Heart, Sparkles, Code2, Cpu, Database, Layout, ShieldCheck, ArrowRight, Github, ExternalLink, Atom, Zap, Palette, FlaskConical, Brain, Plug, Compass, HardDrive } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { RiseTitle, MagneticButton } from '../components/motion/MotionPrimitives.jsx'
 
 const ARCHITECTURE_HIGHLIGHTS = [
     {
@@ -77,7 +78,7 @@ export default function AboutPage() {
                     Team Project
                 </div>
                 <h1 className="font-serif text-5xl sm:text-6xl mb-4 tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                    About Aura AI
+                    <RiseTitle text="About Aura AI" delay={0.1} />
                 </h1>
                 <p className="text-lg max-w-2xl mx-auto text-zinc-400 leading-relaxed">
                     An advanced, multilingual AI career mentorship and intelligence platform designed and engineered from scratch.
@@ -166,10 +167,10 @@ export default function AboutPage() {
                     Try the interactive AI chat, analyze a resume, or practice a mock interview session.
                 </p>
                 <NavLink to="/chat">
-                    <button className="btn-primary inline-flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl shadow-lg">
+                    <MagneticButton className="btn-primary inline-flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-xl shadow-lg">
                         Launch Chat Console
                         <ArrowRight size={16} />
-                    </button>
+                    </MagneticButton>
                 </NavLink>
             </div>
 

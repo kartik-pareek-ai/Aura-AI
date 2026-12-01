@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Upload, FileText, CheckCircle, AlertCircle, Loader, BarChart3, Zap, TrendingUp, Target, RefreshCw, Briefcase, FileDown, Printer, MessagesSquare } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
 import { resumeResultToMarkdown, jdAnalysisToMarkdown, downloadMarkdown } from '../utils/exportPlan'
+import { SegPill, RiseTitle, MagneticButton, CountUp, SpringBar } from '../components/motion/MotionPrimitives.jsx'
 
 const ScoreRing = ({ score, size = 120 }) => {
     const r = 46
@@ -30,9 +31,7 @@ const SectionBar = ({ label, score, max }) => {
                 <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{label}</span>
                 <span className="tnum" style={{ color, fontWeight: 600 }}>{score}/{max}</span>
             </div>
-            <div style={{ height: 6, borderRadius: 3, background: 'var(--border-subtle)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${pct}%`, borderRadius: 3, background: color, transition: 'width 1s ease' }} />
-            </div>
+            <SpringBar value={score} max={max} color={color} height={6} style={{ borderRadius: 3 }} />
         </div>
     )
 }
@@ -218,7 +217,8 @@ export default function ResumePage() {
                         </div>
                     </div>
                     <h1 className="logo-text" style={{ fontSize: '2.2rem', display: 'block', marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
-                        Resume <span className="logo-text-ai">Analyzer</span>
+                        <RiseTitle text="Resume" />{' '}
+                        <RiseTitle text="Analyzer" className="logo-text-ai" delay={0.12} />
                     </h1>
                     <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>
                         AI-powered resume scoring with ATS analysis — get a score out of 100 + actionable improvements
@@ -228,11 +228,10 @@ export default function ResumePage() {
                 
                 <div className="seg-group mb-8" role="group" aria-label="Resume input mode" style={{ display: 'flex', margin: '0 auto 1.5rem' }}>
                     {['upload', 'paste'].map(m => (
-                        <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
-                            className={`seg ${mode === m ? 'active' : ''}`}
-                            style={{ flex: 1 }}>
+                        <SegPill key={m} id="resume-mode-pill" active={mode === m}
+                            onClick={() => setMode(m)} style={{ flex: 1 }}>
                             {m === 'upload' ? 'Upload File' : 'Paste Text'}
-                        </button>
+                        </SegPill>
                     ))}
                 </div>
 
@@ -316,12 +315,12 @@ export default function ResumePage() {
                         </div>
                     )}
 
-                    <button onClick={analyze} disabled={loading || (mode === 'upload' && extracting)}
+                    <MagneticButton onClick={analyze} disabled={loading || (mode === 'upload' && extracting)}
                         className="btn-primary" style={{ width: '100%', marginTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.85rem', fontSize: '1rem', opacity: loading || (mode === 'upload' && extracting) ? 0.7 : 1 }}>
                         {loading ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Analyzing your resume…</>
                             : extracting && mode === 'upload' ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Extracting text…</>
                             : <><Zap size={18} />Analyze Resume</>}
-                    </button>
+                    </MagneticButton>
                 </div>
 
                 {/* JD Tailored Analysis */}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, Hammer, Flag, BookOpen, Loader, Sparkles, RefreshCw, FileDown, Printer } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
 import { roadmapPlanToMarkdown, downloadMarkdown } from '../utils/exportPlan'
+import { MagneticButton } from './motion/MotionPrimitives.jsx'
 
 function WeekRow({ week }) {
     return (
@@ -150,10 +151,10 @@ export default function MilestonePlan({ careerRole }) {
                             }}
                         />
                     </div>
-                    <button onClick={generate} disabled={loading} className="btn-primary" style={{ padding: '0.65rem 1.4rem', fontSize: '0.88rem' }}>
+                    <MagneticButton onClick={generate} disabled={loading} className="btn-primary" style={{ padding: '0.65rem 1.4rem', fontSize: '0.88rem' }}>
                         {loading ? <Loader size={15} style={{ animation: 'spin 1s linear infinite' }} /> : <Sparkles size={15} />}
                         {plan ? 'Regenerate' : 'Generate Plan'}
-                    </button>
+                    </MagneticButton>
                 </div>
             </div>
 

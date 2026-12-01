@@ -5,6 +5,7 @@ import SkillBadge from '../components/SkillBadge.jsx'
 import MilestonePlan from '../components/MilestonePlan.jsx'
 import { auraApi } from '../api/auraApi.js'
 import { Loader, Download, Map, CalendarRange, IndianRupee, Wrench, Target, Hammer } from 'lucide-react'
+import { SegPill, RiseTitle, CountUp } from '../components/motion/MotionPrimitives.jsx'
 
 const ROLES = [
     { key: 'data_scientist', label: 'Data Scientist' },
@@ -52,7 +53,8 @@ export default function RoadmapsPage() {
             <div className="flex items-start justify-between mb-8 flex-wrap gap-4">
                 <div>
                     <h1 className="text-4xl font-black mb-2" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                        Semester <em className="font-serif italic text-ember-300">Roadmaps</em>
+                        <RiseTitle text="Semester" />{' '}
+                        <RiseTitle text="Roadmaps" className="font-serif italic text-ember-300" delay={0.12} />
                     </h1>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
                         Select your career path and semester to see your personalized roadmap.
@@ -66,14 +68,14 @@ export default function RoadmapsPage() {
 
             <div className="flex gap-2 flex-wrap mb-6" role="group" aria-label="Career track">
                 {ROLES.map(r => (
-                    <button
+                    <SegPill
                         key={r.key}
+                        id="roadmap-role-pill"
+                        active={selectedRole === r.key}
                         onClick={() => handleRoleChange(r.key)}
-                        aria-pressed={selectedRole === r.key}
-                        className={`seg ${selectedRole === r.key ? 'active' : ''}`}
                     >
                         {r.label}
-                    </button>
+                    </SegPill>
                 ))}
             </div>
 
@@ -83,11 +85,11 @@ export default function RoadmapsPage() {
                     { key: 'semester', label: 'Semester Path', icon: <Map size={14} /> },
                     { key: 'plan', label: 'Milestone Plan', icon: <CalendarRange size={14} /> },
                 ].map(v => (
-                    <button key={v.key} onClick={() => setView(v.key)}
-                        aria-pressed={view === v.key}
-                        className={`seg inline-flex items-center gap-1.5 ${view === v.key ? 'active' : ''}`}>
+                    <SegPill key={v.key} id="roadmap-view-pill" active={view === v.key}
+                        onClick={() => setView(v.key)}
+                        className="inline-flex items-center gap-1.5">
                         {v.icon}{v.label}
-                    </button>
+                    </SegPill>
                 ))}
             </div>
 
@@ -99,13 +101,14 @@ export default function RoadmapsPage() {
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>Current Semester:</span>
                 <div className="flex gap-1.5" role="group" aria-label="Semester">
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
-                        <button
+                        <SegPill
                             key={s}
+                            id="roadmap-semester-pill"
+                            active={semester === s}
                             onClick={() => setSemester(s)}
-                            aria-pressed={semester === s}
-                            className={`seg tnum ${semester === s ? 'active' : ''}`}
+                            className="tnum"
                             style={{ minWidth: '2.4rem', padding: '0.45rem 0.6rem' }}
-                        >{s}</button>
+                        >{s}</SegPill>
                     ))}
                 </div>
             </div>
@@ -138,9 +141,7 @@ export default function RoadmapsPage() {
                                 </div>
                                 
                                 <div className="text-right">
-                                    <div className="tnum" style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary)' }}>
-                                        {roadmap.skill_gap?.completion_percentage || 0}%
-                                    </div>
+                                    <CountUp value={roadmap.skill_gap?.completion_percentage || 0} suffix="%" className="block" style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary)' }} />
                                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Readiness</div>
                                 </div>
                             </div>
