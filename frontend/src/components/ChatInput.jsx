@@ -1,6 +1,8 @@
 import { useState, useRef } from 'react'
 import { Send, Compass, Map, BookOpen, Gauge } from 'lucide-react'
 import { useSession } from '../context/SessionContext.jsx'
+import { useVoiceInput } from '../utils/speech.js'
+import MicButton, { VoiceLangSelect, useVoiceLang } from './VoiceControls.jsx'
 
 const QUICK_ACTIONS = [
     { label: 'Set up my profile', value: 'start', icon: <Compass size={12} /> },
@@ -9,10 +11,46 @@ const QUICK_ACTIONS = [
     { label: 'Skill gap check', value: 'skill gap check', icon: <Gauge size={12} /> },
 ]
 
+const joinParts = (...parts) => parts.map(p => (p || '').trim()).filter(Boolean).join(' ')
+
 export default function ChatInput() {
     const [text, setText] = useState('')
     const { send, isTyping } = useSession()
     const textareaRef = useRef(null)
+    const [lang, setLang] = useVoiceLang()
+
+    // Dictation session state: text present before the mic was pressed,
+    // finalized segments, and the live interim utterance.
+    const baseRef = useRef('')
+    const finalsRef = useRef('')
+    const heardRef = useRef(false)
+
+    const compose = (interim = '') => joinParts(baseRef.current, finalsRef.current, interim)
+
+    const voice = useVoiceInput({
+        lang,
+        onInterim: (partial) => { heardRef.current = true; setText(compose(partial)) },
+        onFinal: (segment) => {
+            heardRef.current = true
+            finalsRef.current = joinParts(finalsRef.current, segment)
+            setText(compose())
+        },
+        onEnd: () => {
+            const composed = compose().trim()
+            const base = baseRef.current
+            const heard = heardRef.current
+            finalsRef.current = ''
+            baseRef.current = ''
+            heardRef.current = false
+            if (heard && composed.length >= 2 && !isTyping) {
+                setText('')
+                send(composed)
+                textareaRef.current?.focus()
+            } else {
+                setText(base)
+            }
+        },
+    })
 
     const handleSend = () => {
         const trimmed = text.trim()
@@ -20,6 +58,15 @@ export default function ChatInput() {
         send(trimmed)
         setText('')
         textareaRef.current?.focus()
+    }
+
+    const toggleVoice = () => {
+        if (voice.listening) { voice.stop(); return }
+        if (isTyping) return
+        baseRef.current = text.trim()
+        finalsRef.current = ''
+        setText(baseRef.current)
+        voice.start()
     }
 
     const handleKeyDown = (e) => {
@@ -45,17 +92,25 @@ export default function ChatInput() {
                 ))}
             </div>
 
-            <div className="max-w-4xl mx-auto flex items-end gap-2.5 rounded-2xl border border-[rgba(var(--line-rgb),0.12)] bg-[color:var(--bg-card)] p-1.5 focus-within:border-[rgba(var(--accent-rgb),0.6)] transition-colors">
+            <div className={`max-w-4xl mx-auto flex items-end gap-2 rounded-2xl border bg-[color:var(--bg-card)] p-1.5 transition-colors ${
+                voice.listening ? 'border-[rgba(var(--danger-rgb),0.6)]' : 'border-[rgba(var(--line-rgb),0.12)] focus-within:border-[rgba(var(--accent-rgb),0.6)]'
+            }`}>
                 <textarea
                     ref={textareaRef}
                     value={text}
                     onChange={e => setText(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="Ask about a career, roadmap, resume, or interview…"
+                    placeholder={voice.listening ? 'Listening… speak now' : 'Ask about a career, roadmap, resume, or interview…'}
                     disabled={isTyping}
                     rows={1}
                     className="flex-1 bg-transparent text-[14px] text-[color:var(--text-primary)] placeholder:text-[color:var(--text-dim)]/70 px-3 py-2 outline-none resize-none max-h-32 leading-relaxed"
                 />
+                {voice.supported && !isTyping && (
+                    <>
+                        <VoiceLangSelect lang={lang} onChange={setLang} className="hidden sm:block self-center" />
+                        <MicButton listening={voice.listening} onClick={toggleVoice} />
+                    </>
+                )}
                 <button
                     onClick={handleSend}
                     disabled={!text.trim() || isTyping}
@@ -69,6 +124,12 @@ export default function ChatInput() {
                     <Send size={16} />
                 </button>
             </div>
+            {voice.listening && (
+                <p className="max-w-4xl mx-auto mt-1.5 text-[11px] text-[color:var(--danger)] font-medium flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--danger)] animate-pulse" />
+                    Listening — tap the mic again to send
+                </p>
+            )}
         </div>
     )
 }
