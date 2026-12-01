@@ -16,10 +16,18 @@ function getInitialConversations() {
         const parsed = JSON.parse(raw)
         if (!Array.isArray(parsed)) return []
         const now = Date.now()
-        // Auto-purge conversations older than 7 days
+        // Auto-purge conversations older than 7 days; drop in-flight
+        // streaming placeholders (a reload can never resume them) and clear
+        // the flag on partially-streamed replies so they render as normal.
         return parsed
             .filter(conv => conv && conv.id && (now - (conv.updatedAt || now) < RETENTION_MS))
             .slice(0, MAX_CONVERSATIONS)
+            .map(conv => ({
+                ...conv,
+                messages: (conv.messages || [])
+                    .filter(m => !(m.streaming && !m.content))
+                    .map(m => (m.streaming ? { ...m, streaming: false } : m))
+            }))
     } catch (err) {
         console.warn('Recovered from corrupted localStorage chat data:', err)
         try { localStorage.removeItem(CHATS_STORAGE_KEY) } catch (_) {}

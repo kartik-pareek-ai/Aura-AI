@@ -33,6 +33,12 @@ def test_filter_think_stream_handles_split_tags():
         assert out == "visible", f"split at {i} produced {out!r}"
 
 
+def test_filter_think_stream_strips_think_after_leading_whitespace():
+    assert "".join(gc._filter_think_stream(_deltas("\n<think>hid</think>", "Answer"))) == "Answer"
+    # whitespace is preserved when no think tag follows it
+    assert "".join(gc._filter_think_stream(_deltas("\n  Hello"))) == "\n  Hello"
+
+
 def test_filter_think_stream_drops_unterminated_think():
     assert "".join(gc._filter_think_stream(_deltas("<think>never closed", " more"))) == ""
 
@@ -57,7 +63,16 @@ def _fake_client(create_fn):
     )
 
 
+def _pin_model_chain(monkeypatch):
+    # Distinct pinned tiers + legacy override disabled so the chain always
+    # has >=2 entries regardless of ambient GROQ_* env vars.
+    monkeypatch.setattr(gc, "GROQ_MODEL_DEEP", "test-deep-model")
+    monkeypatch.setattr(gc, "GROQ_MODEL_FAST", "test-fast-model")
+    monkeypatch.setattr(gc, "_LEGACY_MODELS_SET", False)
+
+
 def test_ask_groq_stream_falls_back_before_first_token(monkeypatch):
+    _pin_model_chain(monkeypatch)
     models = iter(gc._model_chain_for_task("fast"))
     first, second = next(models), next(models)
 
@@ -73,6 +88,7 @@ def test_ask_groq_stream_falls_back_before_first_token(monkeypatch):
 
 
 def test_ask_groq_stream_keeps_partial_on_midstream_failure(monkeypatch):
+    _pin_model_chain(monkeypatch)
     models = iter(gc._model_chain_for_task("fast"))
     first = next(models)
 

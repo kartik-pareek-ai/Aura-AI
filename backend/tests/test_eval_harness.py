@@ -394,6 +394,12 @@ def test_eval_interview_eval_falls_back_to_legacy(monkeypatch):
         interview_engine, "evaluate_interview_answer",
         lambda **k: "Feedback text. Score: 8/10",
     )
+    # keep the test offline: without this, get_next_question's legacy
+    # branch would call the real Groq client when credentials exist
+    monkeypatch.setattr(
+        interview_engine, "generate_interview_question",
+        lambda **k: "Describe a challenging problem you solved.",
+    )
     session = interview_engine.start_interview_session("ml_engineer", "experienced")
     q = interview_engine.get_next_question(session)
     session["current_question"] = q["question"]

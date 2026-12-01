@@ -411,12 +411,15 @@ def _filter_think_stream(deltas):
         buffer += delta
         while buffer:
             if mode == "detect":
-                if buffer.startswith(THINK_OPEN):
+                stripped = buffer.lstrip()
+                if stripped.startswith(THINK_OPEN):
                     mode = "think"
-                    buffer = buffer[len(THINK_OPEN):]
+                    buffer = buffer[len(buffer) - len(stripped) + len(THINK_OPEN):]
                     continue
-                if len(buffer) < len(THINK_OPEN) and THINK_OPEN.startswith(buffer):
-                    break  # possible partial tag, wait for more input
+                if stripped and len(stripped) < len(THINK_OPEN) and THINK_OPEN.startswith(stripped):
+                    break  # possible partial tag (after optional whitespace)
+                if not stripped and len(buffer) < 4096:
+                    break  # all whitespace so far — may still precede a think tag
                 mode = "stream"
                 out, buffer = buffer, ""
                 yield out
