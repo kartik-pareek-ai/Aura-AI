@@ -353,6 +353,8 @@ def create_app():
             return jsonify({"error": "Request body must be a JSON object."}), 400
         kind = data.get("kind")
         payload = data.get("payload")
+        if not isinstance(kind, str):
+            return jsonify({"error": "kind must be a string."}), 400
         try:
             event_id = history_store.record_event(ws, kind, payload)
         except ValueError as e:

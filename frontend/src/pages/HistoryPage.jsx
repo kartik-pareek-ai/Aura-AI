@@ -139,8 +139,13 @@ export default function HistoryPage() {
 
     const clearAll = async () => {
         if (!window.confirm('Clear all saved history for this browser? This cannot be undone.')) return
-        setClearing(true)
-        try { await auraApi.clearHistory(); setEvents([]) } catch (_) {}
+        setClearing(true); setError('')
+        try {
+            await auraApi.clearHistory()
+            setEvents([])
+        } catch (e) {
+            setError(e.message || 'Could not clear history. Please try again.')
+        }
         setClearing(false)
     }
 
@@ -165,11 +170,11 @@ export default function HistoryPage() {
                         </p>
                     </div>
                     <div className="no-print" style={{ display: 'flex', gap: 8 }}>
-                        <button onClick={load} disabled={loading} className="btn-ghost" style={{ padding: '0.5rem 0.9rem', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <button onClick={load} disabled={loading || clearing} className="btn-ghost" style={{ padding: '0.5rem 0.9rem', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6 }}>
                             <RefreshCw size={14} /> Refresh
                         </button>
                         {events.length > 0 && (
-                            <button onClick={clearAll} disabled={clearing} className="btn-ghost" style={{ padding: '0.5rem 0.9rem', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, color: 'var(--danger-soft)' }}>
+                            <button onClick={clearAll} disabled={clearing || loading} className="btn-ghost" style={{ padding: '0.5rem 0.9rem', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 6, color: 'var(--danger-soft)' }}>
                                 <Trash2 size={14} /> {clearing ? 'Clearing…' : 'Clear'}
                             </button>
                         )}
@@ -228,11 +233,35 @@ export default function HistoryPage() {
                                 <h2 style={{ color: 'var(--text-primary)', fontSize: '1.05rem', fontWeight: 700, marginBottom: '0.75rem' }}>
                                     Roadmap Plans
                                 </h2>
-                                {byKind('roadmap_plan').map(ev => (
-                                    <div key={ev.id} className="glass-card" style={{ padding: '1rem 1.25rem', marginBottom: '0.75rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                                        {ev.payload?.career_role || 'Plan'} · {ev.payload?.total_weeks || '?'} weeks · {fmtDate(ev.created_at)}
-                                    </div>
-                                ))}
+                                {byKind('roadmap_plan').map(ev => {
+                                    const p = ev.payload || {}
+                                    const md = [
+                                        `# Aura AI — ${p.career_role || 'Career'} Milestone Plan`,
+                                        `*Recorded ${new Date(ev.created_at * 1000).toISOString().slice(0, 10)}*`,
+                                        '',
+                                        `- **Role:** ${p.career_role || 'N/A'}`,
+                                        `- **Duration:** ${p.total_weeks ?? '?'} weeks`,
+                                        `- **Phases:** ${p.phase_count ?? '?'} phases`,
+                                        p.focus_area ? `- **Focus:** ${p.focus_area}` : '',
+                                        p.generated_by ? `- **Source:** ${p.generated_by === 'knowledge_base' ? 'curated curriculum' : 'AI-generated'}` : '',
+                                        '',
+                                        '_Full plan details were not retained in history — regenerate from Roadmaps to export the complete schedule._',
+                                    ].filter(Boolean).join('\n')
+                                    return (
+                                        <div key={ev.id} className="glass-card" style={{ padding: '1rem 1.25rem', marginBottom: '0.75rem' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                                                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                                                    <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{p.career_role || 'Plan'}</span>
+                                                    {' '}· {p.total_weeks ?? '?'} weeks{p.phase_count ? ` · ${p.phase_count} phases` : ''} · {fmtDate(ev.created_at)}
+                                                </div>
+                                                <button onClick={() => downloadMarkdown(`aura-roadmap-${ev.id}.md`, md)}
+                                                    className="btn-ghost no-print" style={{ padding: '0.4rem 0.8rem', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                                                    <FileDown size={13} /> Export
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )
+                                })}
                             </section>
                         )}
                     </>

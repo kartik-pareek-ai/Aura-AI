@@ -98,20 +98,22 @@ export default function ResumePage() {
     const [extracted, setExtracted] = useState(null)   // { filename, text }
     const [extracting, setExtracting] = useState(false)
     const fileRef = useRef()
+    const selectionRef = useRef(0)
 
     const pickFile = async (f) => {
         if (!f) return
-        if (f.size > 3 * 1024 * 1024) { setError('File is over the 3MB limit. Please upload a smaller file.'); setFile(null); setExtracted(null); return }
+        const token = ++selectionRef.current
+        if (f.size > 3 * 1024 * 1024) { setError('File is over the 3MB limit. Please upload a smaller file.'); setFile(null); setExtracted(null); setExtracting(false); return }
         setFile(f); setError(''); setExtracted(null)
         setExtracting(true)
         try {
             const data = await auraApi.extractResumeFile(f)
-            setExtracted({ filename: data.filename || f.name, text: data.text || '' })
+            if (token === selectionRef.current) setExtracted({ filename: data.filename || f.name, text: data.text || '' })
         } catch (e) {
             // Extraction failed (scanned/corrupt) — fall back to direct file analysis
-            setError(e.message || 'Could not extract text from this file.')
+            if (token === selectionRef.current) setError(e.message || 'Could not extract text from this file.')
         }
-        setExtracting(false)
+        if (token === selectionRef.current) setExtracting(false)
     }
 
     const handleDrop = (e) => {
@@ -120,6 +122,7 @@ export default function ResumePage() {
     }
 
     const analyze = async () => {
+        if (mode === 'upload' && extracting) return
         setLoading(true); setError(''); setResult(null)
         try {
             let data
@@ -317,9 +320,11 @@ export default function ResumePage() {
                         </div>
                     )}
 
-                    <button onClick={analyze} disabled={loading}
-                        className="btn-primary" style={{ width: '100%', marginTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.85rem', fontSize: '1rem', opacity: loading ? 0.7 : 1 }}>
-                        {loading ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Analyzing your resume…</> : <><Zap size={18} />Analyze Resume</>}
+                    <button onClick={analyze} disabled={loading || (mode === 'upload' && extracting)}
+                        className="btn-primary" style={{ width: '100%', marginTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.85rem', fontSize: '1rem', opacity: loading || (mode === 'upload' && extracting) ? 0.7 : 1 }}>
+                        {loading ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Analyzing your resume…</>
+                            : extracting && mode === 'upload' ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Extracting text…</>
+                            : <><Zap size={18} />Analyze Resume</>}
                     </button>
                 </div>
 

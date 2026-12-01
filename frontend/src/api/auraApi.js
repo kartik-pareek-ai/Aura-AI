@@ -127,13 +127,15 @@ export const auraApi = {
     },
 
     // Anonymous workspace history (progress tracking)
-    recordHistory: (kind, payload) => call('/history', {
+    // async so localStorage/workspace failures reject the promise instead of
+    // throwing synchronously — callers' .catch() handles them fire-and-forget.
+    recordHistory: async (kind, payload) => call('/history', {
         method: 'POST',
         headers: { 'X-Workspace-Id': getWorkspaceId() },
         body: JSON.stringify({ kind, payload }),
     }),
 
-    getHistory: (kind = '', limit = 50) => {
+    getHistory: async (kind = '', limit = 50) => {
         const qs = new URLSearchParams()
         if (kind) qs.set('kind', kind)
         qs.set('limit', String(limit))
@@ -142,7 +144,7 @@ export const auraApi = {
         })
     },
 
-    clearHistory: () => call('/history', {
+    clearHistory: async () => call('/history', {
         method: 'DELETE',
         headers: { 'X-Workspace-Id': getWorkspaceId() },
     }),

@@ -80,7 +80,7 @@ def _connect() -> sqlite3.Connection:
 
 def record_event(workspace_id: str, kind: str, payload: dict) -> int:
     """Insert one event; returns its row id. Raises ValueError on bad input."""
-    if kind not in ALLOWED_KINDS:
+    if not isinstance(kind, str) or kind not in ALLOWED_KINDS:
         raise ValueError(f"Unknown history kind: {kind}")
     if not isinstance(payload, dict):
         raise ValueError("payload must be an object")

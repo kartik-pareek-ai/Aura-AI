@@ -138,6 +138,11 @@ def test_history_rejects_unknown_kind_and_bad_payload(client, history_db):
     assert res.status_code == 400
     res = client.post("/api/history", json={"kind": "resume_analysis"}, headers=WS_HEADERS)
     assert res.status_code == 400
+    # Non-string kind values must 400, not 500
+    res = client.post("/api/history", json={"kind": [], "payload": {}}, headers=WS_HEADERS)
+    assert res.status_code == 400
+    res = client.post("/api/history", json={"kind": {}, "payload": {}}, headers=WS_HEADERS)
+    assert res.status_code == 400
 
 
 def test_history_oversized_payload_rejected(client, history_db):
