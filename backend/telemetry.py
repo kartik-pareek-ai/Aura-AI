@@ -41,15 +41,19 @@ def current_model_info() -> dict | None:
     return _model_info.get()
 
 
+_KNOWN_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
+
+
 def record_request(method: str, route: str, status: int, latency_ms: float):
     """Record a completed HTTP request. Status >= 500 counts as an error.
 
-    `route` must be a bounded identity (registered URL rule or a fixed
-    "unmatched" bucket) — never a raw request path, which would let clients
-    grow the bucket map without limit.
+    Both `method` and `route` must be bounded identities — methods outside a
+    fixed set collapse to OTHER, and routes use registered URL rules or a
+    fixed "unmatched" bucket — so clients cannot grow the bucket map.
     """
     global _total_requests, _error_requests, _latency_ms_total, _latency_ms_count
-    key = f"{method} {route}"
+    method_key = method if method in _KNOWN_METHODS else "OTHER"
+    key = f"{method_key} {route}"
     is_error = status >= 500
     with _lock:
         _total_requests += 1

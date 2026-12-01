@@ -225,6 +225,13 @@ def test_metrics_buckets_bounded_for_unmatched_paths(client):
     assert buckets[catch_all[0]]["requests"] >= 2
 
 
+def test_metrics_bounds_arbitrary_method_tokens(client):
+    client.open("/api/does-not-exist-y", method="PROBE999")
+    buckets = client.get("/api/metrics").get_json()["metrics"]["requests_by_endpoint"]
+    assert not any(k.startswith("PROBE999") for k in buckets)
+    assert any(k.startswith("OTHER ") for k in buckets)
+
+
 def test_metrics_counts_server_errors(client, monkeypatch):
     monkeypatch.setattr(
         structured_planner,
