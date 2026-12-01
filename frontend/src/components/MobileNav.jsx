@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useMatch } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Home, MessagesSquare, FileText, Mic, Map } from 'lucide-react'
 
@@ -13,8 +13,8 @@ const ITEMS = [
 /* Floating bottom quick-nav for mobile — hidden on /chat where the
    composer sits at the bottom edge, and on desktop. */
 export default function MobileNav() {
-    const { pathname } = useLocation()
-    if (pathname === '/chat') return null
+    const isChat = useMatch('/chat')
+    if (isChat) return null
 
     return (
         <>

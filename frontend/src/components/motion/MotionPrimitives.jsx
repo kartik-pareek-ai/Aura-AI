@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useSpring, useTransform, animate } from 'motion/react'
+import { motion, useMotionValue, useSpring, useReducedMotion, animate } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
 export const EASE_OUT = [0.16, 1, 0.3, 1]
@@ -54,6 +54,7 @@ export const staggerItem = {
 /* Magnetic wrapper — pointer-follow pull on desktop, disabled on touch/reduced motion */
 export function Magnetic({ children, strength = 0.35, className = '', style }) {
     const ref = useRef(null)
+    const reduced = useReducedMotion()
     const x = useMotionValue(0)
     const y = useMotionValue(0)
     const sx = useSpring(x, { stiffness: 260, damping: 26 })
@@ -61,7 +62,7 @@ export function Magnetic({ children, strength = 0.35, className = '', style }) {
 
     const handleMove = (e) => {
         const el = ref.current
-        if (!el || e.pointerType === 'touch') return
+        if (!el || reduced || e.pointerType === 'touch') return
         const r = el.getBoundingClientRect()
         x.set((e.clientX - (r.left + r.width / 2)) * strength)
         y.set((e.clientY - (r.top + r.height / 2)) * strength)
@@ -97,13 +98,14 @@ export function TapScale({ children, className = '', style }) {
 
 /* Magnetic primary button — pointer pull + tactile tap, drop-in for .btn-primary */
 export function MagneticButton({ children, className = '', style, strength = 0.3, disabled, ...props }) {
+    const reduced = useReducedMotion()
     const x = useMotionValue(0)
     const y = useMotionValue(0)
     const sx = useSpring(x, { stiffness: 260, damping: 26 })
     const sy = useSpring(y, { stiffness: 260, damping: 26 })
 
     const handleMove = (e) => {
-        if (disabled || e.pointerType === 'touch') return
+        if (disabled || reduced || e.pointerType === 'touch') return
         const r = e.currentTarget.getBoundingClientRect()
         x.set((e.clientX - (r.left + r.width / 2)) * strength)
         y.set((e.clientY - (r.top + r.height / 2)) * strength)
@@ -114,7 +116,7 @@ export function MagneticButton({ children, className = '', style, strength = 0.3
         <motion.button
             className={className}
             style={{ ...style, x: sx, y: sy }}
-            whileTap={disabled ? undefined : { scale: 0.97 }}
+            whileTap={disabled || reduced ? undefined : { scale: 0.97 }}
             onPointerMove={handleMove}
             onPointerLeave={reset}
             disabled={disabled}
