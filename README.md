@@ -1,6 +1,6 @@
 # Aura AI
 
-**AI-powered career mentorship platform for students — one session, seven tools, zero login.**
+**AI-powered career mentorship platform for students — one session, eight tools, zero login.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -16,7 +16,7 @@ Aura AI unifies the fragmented world of career preparation into a single web app
 
 No accounts. No sign-up. Conversations live in the browser's `localStorage` and persist across reloads for up to 7 days.
 
-## The seven tools
+## The eight tools
 
 | # | Tool | What it does |
 |---|------|--------------|
@@ -115,6 +115,7 @@ All backend settings live in `backend/.env` (copy from `.env.example`). Notable 
 | `GROQ_TIMEOUT` | `25.0` | Groq request timeout (seconds) |
 | `TRUST_PROXY` | `false` | Honor `X-Forwarded-For` via ProxyFix — only behind a proxy that overwrites the header |
 | `ALLOWED_ORIGINS` | localhost dev origins | Production CORS allowlist |
+| `AURA_DB_PATH` | `backend/database/history.db` | Custom path for the SQLite progress-history DB |
 
 ### Tests & CI
 
