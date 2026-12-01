@@ -22,11 +22,12 @@ No accounts. No sign-up. Conversations live in the browser's `localStorage` and 
 |---|------|--------------|
 | 1 | **Career Mentor** | Conversational mentor with multi-thread history, profiling flow, and profile-aware answers across tech, healthcare, law, civil services, business, and design. |
 | 2 | **Guided Profiling** | Five-step onboarding collects name, semester, skills, career goal, and weekly study hours, then returns an AI evaluation with 30-day actions and a job-readiness timeline. |
-| 3 | **ATS Resume Analyzer + JD Fit** | Upload PDF/DOCX/TXT or paste text → structured 100-point score with category breakdowns (skills match, project impact, clarity), skill-gap badges, missing ATS keywords, and before/after bullet rewrites. Paste a target job description for matched/missing requirements, a role-fit summary, and interview focus topics. Every result exports as Markdown or print-ready PDF. |
+| 3 | **ATS Resume Analyzer + JD Fit** | Upload PDF/DOCX/TXT or paste text — files are text-extracted server-side for review/editing before scoring → structured 100-point score with category breakdowns (skills match, project impact, clarity), skill-gap badges, missing ATS keywords, and before/after bullet rewrites. Paste a target job description for matched/missing requirements, a role-fit summary, and interview focus topics. Every result exports as Markdown or print-ready PDF, and attempts are tracked in History. |
 | 4 | **AI Resume Builder** | Multi-section form generates an ATS-optimized summary, quantified bullets, categorized skills, and keywords as styled HTML + plain text. |
 | 5 | **Document Corrector** | Grammar / professional / rewrite / academic modes for emails, reports, letters; returns corrected text, categorized changes, and an improvement score. |
 | 6 | **Mock Interview Engine** | Adaptive role-, level-, and focus-area-matched questions that probe weak spots across turns; structured per-answer feedback (strengths, gaps, ideal outline) and a grade card with per-question breakdown — exportable as Markdown or PDF. JD gap analysis can seed a focused interview session directly. |
 | 7 | **Roadmaps & Recommendations** | Semester roadmaps plus AI-generated milestone plans — phases of weeks with topics, build tasks, and checkpoints — plus skill-gap analysis, salary ranges, projects, certifications, and prioritized free/paid resources. Plans export as Markdown or PDF. |
+| 8 | **History & Progress** | `/history` view tracking resume score progression (with deltas vs. previous attempts), JD alignment reports, mock-interview grades and recurring weakness tags, and roadmap plans — all exportable, clearable, and scoped to the anonymous browser workspace. |
 
 ## Architecture
 
@@ -36,11 +37,11 @@ React SPA (Vite + Tailwind)  ──REST/JSON──▶  Flask API (stateless)  �
         └── localStorage (profiles, chats)         └── career_data.json (knowledge base)
 ```
 
-- **Stateless backend, stateful-feeling frontend.** The Flask API stores nothing between requests — chat history and session data are sent as bounded snapshots. The SPA owns persistence via `localStorage` (up to 10 conversations, 7-day retention). This keeps the backend horizontally scalable with zero database ops and gives users privacy by default: their data never leaves their browser except as prompt context.
+- **Stateless-by-default backend, stateful-feeling frontend.** Chat flows stay stateless — history and session data are sent as bounded snapshots and the SPA owns conversation persistence via `localStorage` (up to 10 conversations, 7-day retention). The single exception is opt-in progress history: result summaries (scores, gaps, grades — never raw resume/JD text) are stored server-side in a small SQLite file (`backend/database/history.db`, stdlib `sqlite3`) keyed by an anonymous per-browser workspace id sent as `X-Workspace-Id` — no accounts, capped at 50 events per workspace, 16 KB payloads. On multi-instance deployments this file must live on shared/persistent storage for history to be consistent.
 - **Single AI gateway.** Every feature funnels through `groq_client.py → ask_groq()`, which centralizes system prompts, input bounding, history trimming, and retry on transient 429/503s — one file to swap providers. Requests are routed by task complexity: reasoning-heavy work (resume/JD analysis, roadmaps, interview evaluation) uses `GROQ_MODEL_DEEP` (default `openai/gpt-oss-120b`), while low-latency work (chat, document correction, question generation) uses `GROQ_MODEL_FAST` (default `openai/gpt-oss-20b`). Each task automatically falls back to the other tier's model on rate limits, timeouts, or 5xx errors; setting `GROQ_MODELS` restores a single legacy fallback chain for all tasks.
 - **Request telemetry.** Every request gets an `X-Request-ID` (echoed in the response and structured logs), and `/api/metrics` reports uptime, request/error counts, error rate, model-fallback count, and latency — in-memory counters only, never request content.
 - **Version-controlled knowledge base.** `career_data.json` holds curated career roles, semester roadmaps, skills, salaries, and resources — data, not user data, so static JSON beats a database here.
-- **Security by default.** Secrets in `.env` (git-ignored), per-IP rate limiting on expensive endpoints (client IP derived from `request.remote_addr`; `X-Forwarded-For` is honored only when `TRUST_PROXY=true` enables ProxyFix for a known proxy hop), 3 MB upload cap, strict file-type validation, production CORS allowlist, structured logging without sensitive data.
+- **Security by default.** Secrets in `.env` (git-ignored), per-IP rate limiting on expensive endpoints (client IP derived from `request.remote_addr`; `X-Forwarded-For` is honored only when `TRUST_PROXY=true` enables ProxyFix for a known proxy hop), 3 MB per-file cap (4 MB request ceiling covering multipart overhead) with extension + content validation, DOCX decompression-size guard, strict file-type validation, production CORS allowlist, structured logging without sensitive data.
 - **Structured LLM contracts.** Resume scoring, interview Q&A, JD alignment, and milestone plans all request strict JSON schemas from Groq, parsed via shared safe-extraction helpers with per-field sanitization — and each feature keeps a legacy/free-text or knowledge-base fallback so the app degrades gracefully instead of failing.
 
 ## Tech stack
@@ -63,6 +64,8 @@ All endpoints live under `/api` on the Flask backend. Expensive routes are per-I
 | `/chat` | POST | Mentor reply with bounded history + session snapshot |
 | `/auth/me`, `/auth/logout` | GET/POST | Legacy auth stubs — always report guest/unauthenticated (no accounts by design) |
 | `/resume/analyze` | POST | Structured resume scoring (file upload or `text`) |
+| `/resume/extract` | POST | Extract editable text from a PDF/DOCX/TXT resume (≤3 MB) before analysis |
+| `/history` | GET/POST/DELETE | Anonymous-workspace history: save/list/clear resume, JD, interview, and roadmap results (requires `X-Workspace-Id`) |
 | `/resume/build` | POST | Generate an ATS-optimized resume JSON |
 | `/jd/analyze` | POST | JD↔resume alignment: matched/missing skills, fit summary, interview focus topics |
 | `/document/correct` | POST | Grammar/professional/academic document correction |
@@ -132,6 +135,8 @@ A GitHub Actions workflow (`.github/workflows/ci.yml`) runs `compileall` + `pyte
 │   ├── app.py            All /api endpoints, rate limiting, CORS, error handling
 │   ├── groq_client.py    LLM gateway: prompts, task-based model routing, fallback, retry
 │   ├── telemetry.py      Request tracing, structured request logs, /api/metrics counters
+│   ├── history_store.py  SQLite history for anonymous workspaces (stdlib sqlite3)
+│   ├── database/         Local SQLite DB (git-ignored)
 │   ├── tests/            pytest suite (mocked Groq, offline-safe)
 │   ├── chat_engine.py    Profiling state machine + mentor responses
 │   ├── resume_analyzer.py / resume_builder.py / doc_corrector.py / interview_engine.py

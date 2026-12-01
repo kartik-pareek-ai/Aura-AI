@@ -89,6 +89,18 @@ export default function InterviewPage() {
             if (data.completed && data.summary) {
                 setSummary(data.summary)
                 setPhase('complete')
+                auraApi.recordHistory('interview_session', {
+                    role,
+                    level,
+                    overall_score: data.summary.overall_score,
+                    grade: data.summary.grade,
+                    grade_color: data.summary.grade_color,
+                    message: data.summary.message,
+                    focus_areas_to_improve: data.summary.focus_areas_to_improve || [],
+                    scores: data.summary.scores || [],
+                    per_question: data.summary.per_question || [],
+                    total_questions: data.summary.total_questions,
+                }).catch(() => {})
             } else if (data.question) {
                 setCurrentQ(data.question)
                 setQNum(data.question_num || (qNum + 1))

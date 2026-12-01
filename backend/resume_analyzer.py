@@ -8,6 +8,9 @@ logger = logging.getLogger("aura.resume_analyzer")
 ALLOWED_EXTENSIONS = {'.pdf', '.docx', '.txt'}
 MAX_RESUME_TEXT_CHARS = 12000
 MIN_RESUME_TEXT_CHARS = 50
+# DOCX files are ZIP archives — bound total uncompressed size so a small
+# upload cannot decompress into a memory-exhausting archive (zip bomb).
+MAX_DOCX_UNCOMPRESSED_BYTES = 25 * 1024 * 1024
 
 
 def extract_score(analysis_text: str) -> int:
@@ -62,6 +65,12 @@ def extract_text_from_file(file_content: bytes, filename: str) -> str:
 
     elif filename_lower.endswith('.docx'):
         try:
+            import zipfile
+            with zipfile.ZipFile(io.BytesIO(file_content)) as zf:
+                uncompressed = sum(info.file_size for info in zf.infolist())
+            if uncompressed > MAX_DOCX_UNCOMPRESSED_BYTES:
+                logger.warning(f"DOCX uncompressed size {uncompressed} exceeds limit for {filename}; rejecting.")
+                return ""
             import docx
             doc = docx.Document(io.BytesIO(file_content))
             return "\n".join([p.text for p in doc.paragraphs if p.text]).strip()

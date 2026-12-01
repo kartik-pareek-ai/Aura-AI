@@ -1,3 +1,5 @@
+import { getWorkspaceId } from '../utils/workspace'
+
 // VITE_API_URL may be a full URL (https://api.example.com) or a bare host
 // (api.example.com) when injected from a deploy platform. Normalize both,
 // and fall back to same-origin relative /api when unset.
@@ -97,6 +99,55 @@ export const auraApi = {
             throw err
         }
     },
+
+    extractResumeFile: async (file) => {
+        validateFile(file)
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+        try {
+            const formData = new FormData()
+            formData.append('file', file)
+            const res = await fetch(BASE + '/resume/extract', {
+                method: 'POST',
+                body: formData,
+                signal: controller.signal,
+            })
+            clearTimeout(timer)
+            if (!res.ok) {
+                let errMsg = `Server error (${res.status})`
+                try { const e = await res.json(); errMsg = e.error || errMsg } catch (_) {}
+                throw new Error(errMsg)
+            }
+            return res.json()
+        } catch (err) {
+            clearTimeout(timer)
+            if (err.name === 'AbortError') throw new Error('File upload timed out.')
+            throw err
+        }
+    },
+
+    // Anonymous workspace history (progress tracking)
+    // async so localStorage/workspace failures reject the promise instead of
+    // throwing synchronously — callers' .catch() handles them fire-and-forget.
+    recordHistory: async (kind, payload) => call('/history', {
+        method: 'POST',
+        headers: { 'X-Workspace-Id': getWorkspaceId() },
+        body: JSON.stringify({ kind, payload }),
+    }),
+
+    getHistory: async (kind = '', limit = 50) => {
+        const qs = new URLSearchParams()
+        if (kind) qs.set('kind', kind)
+        qs.set('limit', String(limit))
+        return call(`/history?${qs.toString()}`, {
+            headers: { 'X-Workspace-Id': getWorkspaceId() },
+        })
+    },
+
+    clearHistory: async () => call('/history', {
+        method: 'DELETE',
+        headers: { 'X-Workspace-Id': getWorkspaceId() },
+    }),
 
     analyzeJd: ({ jdText, resumeText = '', targetRole = '' }) => call('/jd/analyze', {
         method: 'POST',

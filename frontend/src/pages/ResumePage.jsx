@@ -95,17 +95,34 @@ export default function ResumePage() {
     const [jdResult, setJdResult] = useState(null)
     const [jdResultRole, setJdResultRole] = useState('')
     const [jdError, setJdError] = useState('')
+    const [extracted, setExtracted] = useState(null)   // { filename, text }
+    const [extracting, setExtracting] = useState(false)
     const fileRef = useRef()
+    const selectionRef = useRef(0)
+
+    const pickFile = async (f) => {
+        if (!f) return
+        const token = ++selectionRef.current
+        if (f.size > 3 * 1024 * 1024) { setError('File is over the 3MB limit. Please upload a smaller file.'); setFile(null); setExtracted(null); setExtracting(false); return }
+        setFile(f); setError(''); setExtracted(null)
+        setExtracting(true)
+        try {
+            const data = await auraApi.extractResumeFile(f)
+            if (token === selectionRef.current) setExtracted({ filename: data.filename || f.name, text: data.text || '' })
+        } catch (e) {
+            // Extraction failed (scanned/corrupt) — fall back to direct file analysis
+            if (token === selectionRef.current) setError(e.message || 'Could not extract text from this file.')
+        }
+        if (token === selectionRef.current) setExtracting(false)
+    }
 
     const handleDrop = (e) => {
         e.preventDefault()
-        const f = e.dataTransfer.files[0]
-        if (!f) return
-        if (f.size > 3 * 1024 * 1024) { setError('File is over the 3MB limit. Please upload a smaller file.'); setFile(null); return }
-        setFile(f); setError('')
+        pickFile(e.dataTransfer.files[0])
     }
 
     const analyze = async () => {
+        if (mode === 'upload' && extracting) return
         setLoading(true); setError(''); setResult(null)
         try {
             let data
@@ -114,9 +131,33 @@ export default function ResumePage() {
                 data = await auraApi.analyzeResumeText(text)
             } else {
                 if (!file) { setError('Please select or drop a resume file.'); setLoading(false); return }
-                data = await auraApi.analyzeResumeFile(file)
+                // Prefer the extracted (optionally edited) text when available
+                if (extracted?.text?.trim()) {
+                    data = await auraApi.analyzeResumeText(extracted.text)
+                } else {
+                    data = await auraApi.analyzeResumeFile(file)
+                }
             }
-            if (data.error) { setError(data.error); } else { setResult(data) }
+            if (data.error) { setError(data.error) } else {
+                setResult(data)
+                // Fire-and-forget history record for progress tracking
+                auraApi.recordHistory('resume_analysis', {
+                    score: data.overall_score ?? data.score,
+                    overall_score: data.overall_score,
+                    ats_level: data.ats_level || data.ats_compatibility || '',
+                    ats_compatibility: data.ats_compatibility,
+                    category_scores: data.category_scores || {},
+                    section_scores: data.section_scores || {},
+                    strengths: data.strengths || [],
+                    skill_gaps: data.skill_gaps || [],
+                    bullet_rewrites: (data.bullet_rewrites || []).slice(0, 6),
+                    missing_keywords: data.missing_keywords || [],
+                    verdict: data.verdict || '',
+                    analysis: data.analysis_summary || data.analysis || '',
+                    word_count: data.word_count,
+                    filename: extracted?.filename || file?.name || '',
+                }).catch(() => {})
+            }
         } catch (e) {
             setError(e.message || 'Could not reach the server. Check your connection and try again.')
         }
@@ -139,6 +180,14 @@ export default function ResumePage() {
             else {
                 setJdResult(data)
                 setJdResultRole(submittedRole)
+                auraApi.recordHistory('jd_analysis', {
+                    target_role: submittedRole,
+                    matched_skills: data.matched_skills || [],
+                    missing_jd_requirements: data.missing_jd_requirements || [],
+                    role_fit_summary: data.role_fit_summary || '',
+                    interview_focus_topics: data.interview_focus_topics || [],
+                    priority_actions: data.priority_actions || [],
+                }).catch(() => {})
             }
         } catch (e) {
             setJdError(e.message || 'Could not reach the server. Check your connection and try again.')
@@ -194,6 +243,7 @@ export default function ResumePage() {
                 
                 <div className="glass-card" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
                     {mode === 'upload' ? (
+                        <>
                         <div onDragOver={e => e.preventDefault()} onDrop={handleDrop}
                             onClick={() => fileRef.current.click()}
                             onKeyDown={e => {
@@ -213,14 +263,16 @@ export default function ResumePage() {
                             <input ref={fileRef} type="file" accept=".pdf,.docx,.txt" style={{ display: 'none' }}
                                 onChange={e => {
                                     const f = e.target.files[0]
-                                    if (f && f.size > 3 * 1024 * 1024) { setError('File is over the 3MB limit. Please upload a smaller file.'); setFile(null) }
-                                    else { setFile(f); setError('') }
+                                    e.target.value = ''
+                                    pickFile(f)
                                 }} />
                             {file ? (
                                 <div>
                                     <CheckCircle size={40} color="var(--success)" style={{ margin: '0 auto 0.75rem' }} />
                                     <p style={{ color: 'var(--success-soft)', fontWeight: 600 }}>{file.name}</p>
-                                    <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: 4 }}>{(file.size / 1024).toFixed(1)} KB</p>
+                                    <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginTop: 4 }}>
+                                        {(file.size / 1024).toFixed(1)} KB{extracting ? ' • Extracting text…' : extracted ? ' • Text extracted — review below' : ''}
+                                    </p>
                                 </div>
                             ) : (
                                 <div>
@@ -230,6 +282,24 @@ export default function ResumePage() {
                                 </div>
                             )}
                         </div>
+                        {extracted && (
+                            <div style={{ marginTop: '1rem' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                                    <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem', fontWeight: 600 }}>
+                                        Extracted text — edit anything before analyzing
+                                    </span>
+                                    <span style={{ color: 'var(--text-dim)', fontSize: '0.75rem' }}>{extracted.text.length.toLocaleString()} chars</span>
+                                </div>
+                                <textarea value={extracted.text}
+                                    onChange={e => setExtracted(prev => ({ ...prev, text: e.target.value }))}
+                                    style={{
+                                        width: '100%', minHeight: 180, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
+                                        borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.85rem', fontFamily: 'Figtree, sans-serif',
+                                        resize: 'vertical', outline: 'none', lineHeight: 1.6
+                                    }} />
+                            </div>
+                        )}
+                        </>
                     ) : (
                         <textarea value={text} onChange={e => setText(e.target.value)}
                             placeholder="Paste your full resume text here…&#10;&#10;Example:&#10;Name: Alex Kumar&#10;Email: alex@email.com&#10;Skills: Python, React, Machine Learning...&#10;Experience: ..."
@@ -250,9 +320,11 @@ export default function ResumePage() {
                         </div>
                     )}
 
-                    <button onClick={analyze} disabled={loading}
-                        className="btn-primary" style={{ width: '100%', marginTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.85rem', fontSize: '1rem', opacity: loading ? 0.7 : 1 }}>
-                        {loading ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Analyzing your resume…</> : <><Zap size={18} />Analyze Resume</>}
+                    <button onClick={analyze} disabled={loading || (mode === 'upload' && extracting)}
+                        className="btn-primary" style={{ width: '100%', marginTop: '1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.85rem', fontSize: '1rem', opacity: loading || (mode === 'upload' && extracting) ? 0.7 : 1 }}>
+                        {loading ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Analyzing your resume…</>
+                            : extracting && mode === 'upload' ? <><Loader size={18} style={{ animation: 'spin 1s linear infinite' }} />Extracting text…</>
+                            : <><Zap size={18} />Analyze Resume</>}
                     </button>
                 </div>
 
