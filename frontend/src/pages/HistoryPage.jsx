@@ -42,7 +42,7 @@ function ResumeCard({ ev, prevScore }) {
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                         {score != null ? (
-                            <CountUp value={score} style={{ fontSize: '1.4rem', fontWeight: 800, color: score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)', fontFamily: "'Plus Jakarta Sans', sans-serif", display: 'inline-block' }} />
+                            <CountUp value={score} style={{ fontSize: '1.4rem', fontWeight: 800, color: score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)', fontFamily: "'Inter Tight', sans-serif", display: 'inline-block' }} />
                         ) : (
                             <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-muted)' }}>—</span>
                         )}
@@ -103,7 +103,7 @@ function InterviewCard({ ev }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <span className="tnum" style={{ fontSize: '1.2rem', fontWeight: 800, color: gc, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{p.grade || '—'}</span>
+                        <span className="tnum" style={{ fontSize: '1.2rem', fontWeight: 800, color: gc, fontFamily: "'Inter Tight', sans-serif" }}>{p.grade || '—'}</span>
                         <span className="tnum" style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{p.overall_score != null ? `${p.overall_score}%` : ''}</span>
                         <Chip>{p.role || 'Role'} · {p.level || ''}</Chip>
                     </div>

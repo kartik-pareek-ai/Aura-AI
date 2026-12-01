@@ -209,7 +209,7 @@ export default function InterviewPage() {
                         <select value={role} onChange={e => setRole(e.target.value)}
                             style={{
                                 width: '100%', padding: '0.7rem 1rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                                borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
+                                borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: "'Inter Tight', sans-serif", outline: 'none'
                             }}>
                             {(CAREER_FIELDS.includes(role) ? CAREER_FIELDS : [role, ...CAREER_FIELDS]).map(f => <option key={f} value={f}>{f}</option>)}
                         </select>
@@ -219,7 +219,7 @@ export default function InterviewPage() {
                             style={{
                                 width: '100%', marginTop: '0.5rem', padding: '0.7rem 1rem', background: 'var(--bg-secondary)',
                                 border: '1px solid var(--border-input)', borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.9rem',
-                                fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
+                                fontFamily: "'Inter Tight', sans-serif", outline: 'none'
                             }} />
                     </div>
 
@@ -245,7 +245,7 @@ export default function InterviewPage() {
                             placeholder="e.g. system design, DSA, behavioral, React performance…"
                             style={{
                                 width: '100%', padding: '0.7rem 1rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                                borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.9rem', fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
+                                borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.9rem', fontFamily: "'Inter Tight', sans-serif", outline: 'none'
                             }} />
                         <p style={{ color: 'var(--text-dim)', fontSize: '0.75rem', marginTop: '0.35rem' }}>
                             The interviewer will probe this area and adapt follow-ups to your weak spots.
@@ -407,7 +407,7 @@ export default function InterviewPage() {
                         placeholder="Type your answer here… (English or Hindi)&#10;&#10;Tip: press Ctrl+Enter to submit"
                         rows={5} style={{
                             width: '100%', background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                            borderRadius: 10, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            borderRadius: 10, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: "'Inter Tight', sans-serif",
                             resize: 'vertical', outline: 'none', lineHeight: 1.6
                         }} />
                     <button onClick={submitAnswer} disabled={loading || !answer.trim()} className="btn-primary"
@@ -433,7 +433,7 @@ export default function InterviewPage() {
                     <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>{role} — {level.split(' ')[0]}</p>
 
                     <div className="tnum" style={{
-                        fontSize: '4rem', fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", color: gradeColor[summary.grade_color] || 'var(--warning)',
+                        fontSize: '4rem', fontWeight: 800, fontFamily: "'Inter Tight', sans-serif", color: gradeColor[summary.grade_color] || 'var(--warning)',
                         marginBottom: '0.5rem', lineHeight: 1.1
                     }}>
                         <CountUp value={summary.overall_score} suffix="%" />

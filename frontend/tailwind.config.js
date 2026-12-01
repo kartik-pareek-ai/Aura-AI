@@ -27,8 +27,9 @@ export default {
                 }
             },
             fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                serif: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                sans: ['"Inter Tight"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                serif: ['"Inter Tight"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                script: ['Caveat', 'cursive'],
             },
             animation: {
                 'fade-in': 'fadeIn 0.4s ease-out',

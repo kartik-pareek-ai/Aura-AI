@@ -76,7 +76,7 @@ const Field = ({ label, icon: Icon, children, required }) => (
 const inp = {
     width: '100%', background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
     borderRadius: 10, padding: '0.6rem 0.85rem', color: 'var(--text-primary)', fontSize: '0.88rem',
-    fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none', boxSizing: 'border-box', transition: 'border 0.2s'
+    fontFamily: "'Inter Tight', sans-serif", outline: 'none', boxSizing: 'border-box', transition: 'border 0.2s'
 }
 
 const SectionCard = ({ title, icon: Icon, color, children, onAdd, addLabel }) => (
@@ -113,16 +113,16 @@ const ResumePreview = ({ data, aiResult, template }) => {
 
     return (
         <div style={{
-            background: '#ffffff', color: '#1a1a1a', fontFamily: "'Plus Jakarta Sans', sans-serif",
+            background: '#ffffff', color: '#1a1a1a', fontFamily: "'Inter Tight', sans-serif",
             padding: '2.5rem', maxWidth: 750, margin: '0 auto', boxShadow: '0 8px 40px rgba(0,0,0,0.15)',
             borderRadius: 4, fontSize: '0.85rem', lineHeight: 1.5
         }}>
             
             <div style={{ borderBottom: `3px solid ${accent}`, paddingBottom: '1.2rem', marginBottom: '1.2rem' }}>
-                <h1 style={{ fontSize: '1.9rem', fontWeight: 700, color: '#111', margin: '0 0 0.3rem', fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '-0.5px' }}>
+                <h1 style={{ fontSize: '1.9rem', fontWeight: 700, color: '#111', margin: '0 0 0.3rem', fontFamily: "'Inter Tight', sans-serif", letterSpacing: '-0.5px' }}>
                     {personal.name || 'Your Name'}
                 </h1>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem', fontSize: '0.78rem', color: '#555', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem', fontSize: '0.78rem', color: '#555', fontFamily: "'Inter Tight', sans-serif" }}>
                     {[
                         personal.email && { Icon: Mail, text: personal.email },
                         personal.phone && { Icon: Phone, text: personal.phone },
@@ -141,7 +141,7 @@ const ResumePreview = ({ data, aiResult, template }) => {
             
             {summary && (
                 <div style={{ marginBottom: '1.2rem' }}>
-                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.6rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Professional Summary</h2>
+                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.6rem', fontFamily: "'Inter Tight', sans-serif" }}>Professional Summary</h2>
                     <p style={{ color: '#333', margin: 0, lineHeight: 1.6 }}>{summary}</p>
                 </div>
             )}
@@ -149,7 +149,7 @@ const ResumePreview = ({ data, aiResult, template }) => {
             
             {experience.length > 0 && (
                 <div style={{ marginBottom: '1.2rem' }}>
-                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Work Experience</h2>
+                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Inter Tight', sans-serif" }}>Work Experience</h2>
                     {experience.map((exp, i) => {
                         const key = `${exp.company}_${exp.role}`.replace(/\s+/g, '_').toLowerCase()
                         const bullets = expBullets[key] || expBullets[Object.keys(expBullets)[i]] || []
@@ -157,10 +157,10 @@ const ResumePreview = ({ data, aiResult, template }) => {
                             <div key={exp.id} style={{ marginBottom: '1rem' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                     <div>
-                                        <div style={{ fontWeight: 700, color: '#111', fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: '0.9rem' }}>{exp.role || 'Job Title'}</div>
-                                        <div style={{ color: accent, fontWeight: 600, fontSize: '0.82rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{exp.company || 'Company'}</div>
+                                        <div style={{ fontWeight: 700, color: '#111', fontFamily: "'Inter Tight', sans-serif", fontSize: '0.9rem' }}>{exp.role || 'Job Title'}</div>
+                                        <div style={{ color: accent, fontWeight: 600, fontSize: '0.82rem', fontFamily: "'Inter Tight', sans-serif" }}>{exp.company || 'Company'}</div>
                                     </div>
-                                    <div style={{ color: '#777', fontSize: '0.78rem', fontFamily: "'Plus Jakarta Sans', sans-serif", whiteSpace: 'nowrap' }}>
+                                    <div style={{ color: '#777', fontSize: '0.78rem', fontFamily: "'Inter Tight', sans-serif", whiteSpace: 'nowrap' }}>
                                         {exp.start} {exp.end ? `— ${exp.end}` : '— Present'}
                                     </div>
                                 </div>
@@ -180,15 +180,15 @@ const ResumePreview = ({ data, aiResult, template }) => {
             
             {education.length > 0 && (
                 <div style={{ marginBottom: '1.2rem' }}>
-                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Education</h2>
+                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Inter Tight', sans-serif" }}>Education</h2>
                     {education.map(edu => (
                         <div key={edu.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.7rem' }}>
                             <div>
-                                <div style={{ fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: '0.88rem' }}>{edu.degree} {edu.field ? `in ${edu.field}` : ''}</div>
+                                <div style={{ fontWeight: 700, fontFamily: "'Inter Tight', sans-serif", fontSize: '0.88rem' }}>{edu.degree} {edu.field ? `in ${edu.field}` : ''}</div>
                                 <div style={{ color: '#555', fontSize: '0.82rem' }}>{edu.institution}</div>
                                 {edu.gpa && <div style={{ color: '#777', fontSize: '0.78rem' }}>GPA: {edu.gpa}</div>}
                             </div>
-                            <div style={{ color: '#777', fontSize: '0.78rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{edu.year}</div>
+                            <div style={{ color: '#777', fontSize: '0.78rem', fontFamily: "'Inter Tight', sans-serif" }}>{edu.year}</div>
                         </div>
                     ))}
                 </div>
@@ -197,10 +197,10 @@ const ResumePreview = ({ data, aiResult, template }) => {
             
             {displaySkills.length > 0 && (
                 <div style={{ marginBottom: '1.2rem' }}>
-                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Skills</h2>
+                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Inter Tight', sans-serif" }}>Skills</h2>
                     {displaySkills.map(([cat, skillList], i) => (
                         <div key={i} style={{ marginBottom: '0.4rem', display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
-                            <span style={{ fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: '0.8rem', minWidth: 90 }}>{cat}:</span>
+                            <span style={{ fontWeight: 700, fontFamily: "'Inter Tight', sans-serif", fontSize: '0.8rem', minWidth: 90 }}>{cat}:</span>
                             <span style={{ color: '#444' }}>{Array.isArray(skillList) ? skillList.join(' • ') : skillList}</span>
                         </div>
                     ))}
@@ -210,12 +210,12 @@ const ResumePreview = ({ data, aiResult, template }) => {
             
             {projects.length > 0 && (
                 <div style={{ marginBottom: '1.2rem' }}>
-                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Projects</h2>
+                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Inter Tight', sans-serif" }}>Projects</h2>
                     {projects.map(proj => (
                         <div key={proj.id} style={{ marginBottom: '0.8rem' }}>
                             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                                <span style={{ fontWeight: 700, fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: '0.88rem' }}>{proj.name}</span>
-                                {proj.tech_stack && <span style={{ fontSize: '0.75rem', color: accent, background: `color-mix(in srgb, ${accent} 7%, transparent)`, padding: '1px 8px', borderRadius: 20, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{proj.tech_stack}</span>}
+                                <span style={{ fontWeight: 700, fontFamily: "'Inter Tight', sans-serif", fontSize: '0.88rem' }}>{proj.name}</span>
+                                {proj.tech_stack && <span style={{ fontSize: '0.75rem', color: accent, background: `color-mix(in srgb, ${accent} 7%, transparent)`, padding: '1px 8px', borderRadius: 20, fontFamily: "'Inter Tight', sans-serif" }}>{proj.tech_stack}</span>}
                             </div>
                             {proj.description && <p style={{ margin: '0.3rem 0 0', color: '#444', fontSize: '0.83rem' }}>{proj.description}</p>}
                         </div>
@@ -226,11 +226,11 @@ const ResumePreview = ({ data, aiResult, template }) => {
             
             {certifications.length > 0 && (
                 <div>
-                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Certifications</h2>
+                    <h2 style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, color: accent, borderBottom: `1px solid color-mix(in srgb, ${accent} 20%, transparent)`, paddingBottom: 4, marginBottom: '0.8rem', fontFamily: "'Inter Tight', sans-serif" }}>Certifications</h2>
                     {certifications.map(cert => (
                         <div key={cert.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
                             <div>
-                                <span style={{ fontWeight: 600, fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: '0.85rem' }}>{cert.name}</span>
+                                <span style={{ fontWeight: 600, fontFamily: "'Inter Tight', sans-serif", fontSize: '0.85rem' }}>{cert.name}</span>
                                 {cert.issuer && <span style={{ color: '#666', fontSize: '0.8rem' }}> — {cert.issuer}</span>}
                             </div>
                             {cert.year && <span style={{ color: '#777', fontSize: '0.78rem' }}>{cert.year}</span>}
@@ -307,7 +307,7 @@ export default function ResumeBuilderPage() {
         win.document.write(`<!DOCTYPE html><html><head><title>Resume - ${personal.name}</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
         <style>body{margin:0;padding:0;} @media print{body{margin:0;}}</style>
         </head><body>${printContent}</body></html>`)
         win.document.close()
