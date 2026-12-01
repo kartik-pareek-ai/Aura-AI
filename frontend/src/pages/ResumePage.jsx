@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
-import { Upload, FileText, CheckCircle, AlertCircle, Loader, BarChart3, Zap, TrendingUp, Target, RefreshCw, Briefcase, FileDown, Printer } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Upload, FileText, CheckCircle, AlertCircle, Loader, BarChart3, Zap, TrendingUp, Target, RefreshCw, Briefcase, FileDown, Printer, MessagesSquare } from 'lucide-react'
 import { auraApi } from '../api/auraApi'
 import { resumeResultToMarkdown, jdAnalysisToMarkdown, downloadMarkdown } from '../utils/exportPlan'
 
@@ -81,6 +82,7 @@ const BadgeList = ({ items, variant = 'gap' }) => {
 }
 
 export default function ResumePage() {
+    const navigate = useNavigate()
     const [mode, setMode] = useState('upload') 
     const [text, setText] = useState('')
     const [file, setFile] = useState(null)
@@ -88,8 +90,10 @@ export default function ResumePage() {
     const [result, setResult] = useState(null)
     const [error, setError] = useState('')
     const [jdText, setJdText] = useState('')
+    const [jdRole, setJdRole] = useState('')
     const [jdLoading, setJdLoading] = useState(false)
     const [jdResult, setJdResult] = useState(null)
+    const [jdResultRole, setJdResultRole] = useState('')
     const [jdError, setJdError] = useState('')
     const fileRef = useRef()
 
@@ -126,12 +130,16 @@ export default function ResumePage() {
             return
         }
         setJdLoading(true); setJdError(''); setJdResult(null)
+        const submittedRole = jdRole.trim()
         try {
             // Attach the pasted resume text when available so alignment is resume-aware
             const resumeSnippet = mode === 'paste' ? text.trim().slice(0, 12000) : ''
-            const data = await auraApi.analyzeJd({ jdText: trimmed, resumeText: resumeSnippet })
+            const data = await auraApi.analyzeJd({ jdText: trimmed, resumeText: resumeSnippet, targetRole: submittedRole })
             if (data.error) setJdError(data.error)
-            else setJdResult(data)
+            else {
+                setJdResult(data)
+                setJdResultRole(submittedRole)
+            }
         } catch (e) {
             setJdError(e.message || 'Could not reach the server. Check your connection and try again.')
         }
@@ -257,6 +265,15 @@ export default function ResumePage() {
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginBottom: '1rem' }}>
                         Paste a JD to get matched/missing skills, a role-fit summary, and interview focus topics.{mode === 'paste' && text.trim().length >= 50 ? ' Your pasted resume text will be included automatically.' : ''}
                     </p>
+                    <input
+                        value={jdRole}
+                        onChange={e => setJdRole(e.target.value.slice(0, 80))}
+                        placeholder="Target role (optional) — e.g. Backend Engineer, Product Analyst…"
+                        style={{
+                            width: '100%', marginBottom: '0.75rem', padding: '0.65rem 1rem', background: 'var(--bg-secondary)',
+                            border: '1px solid var(--border-input)', borderRadius: 10, color: 'var(--text-primary)',
+                            fontSize: '0.88rem', fontFamily: 'Figtree, sans-serif', outline: 'none'
+                        }} />
                     <textarea value={jdText} onChange={e => setJdText(e.target.value)}
                         placeholder="Paste the full job description here (responsibilities, requirements, skills)…"
                         style={{
@@ -281,7 +298,22 @@ export default function ResumePage() {
                         <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-subtle)', animation: 'fadeIn 0.4s ease' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: 8 }}>
                                 <h4 style={{ color: 'var(--primary)', fontWeight: 700 }}>JD Alignment Report</h4>
-                                <div className="no-print" style={{ display: 'flex', gap: 8 }}>
+                                <div className="no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                                    <button onClick={() => {
+                                        const focusBits = [
+                                            ...(jdResult.missing_jd_requirements || []).slice(0, 3),
+                                            ...(jdResult.interview_focus_topics || []).slice(0, 3),
+                                        ].join(', ').slice(0, 150)
+                                        navigate('/interview', {
+                                            state: {
+                                                role: jdResultRole || 'Software Engineer',
+                                                focusArea: focusBits,
+                                                autostart: true,
+                                            }
+                                        })
+                                    }} className="btn-primary" style={{ padding: '0.45rem 0.9rem', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                        <MessagesSquare size={13} /> Practice These Gaps
+                                    </button>
                                     <button onClick={exportJdPlan} className="btn-ghost" style={{ padding: '0.45rem 0.9rem', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: 6 }}>
                                         <FileDown size={13} /> Export .md
                                     </button>

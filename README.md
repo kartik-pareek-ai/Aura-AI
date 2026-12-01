@@ -25,7 +25,7 @@ No accounts. No sign-up. Conversations live in the browser's `localStorage` and 
 | 3 | **ATS Resume Analyzer + JD Fit** | Upload PDF/DOCX/TXT or paste text → structured 100-point score with category breakdowns (skills match, project impact, clarity), skill-gap badges, missing ATS keywords, and before/after bullet rewrites. Paste a target job description for matched/missing requirements, a role-fit summary, and interview focus topics. Every result exports as Markdown or print-ready PDF. |
 | 4 | **AI Resume Builder** | Multi-section form generates an ATS-optimized summary, quantified bullets, categorized skills, and keywords as styled HTML + plain text. |
 | 5 | **Document Corrector** | Grammar / professional / rewrite / academic modes for emails, reports, letters; returns corrected text, categorized changes, and an improvement score. |
-| 6 | **Mock Interview Engine** | Adaptive role-, level-, and focus-area-matched questions that probe weak spots across turns; structured per-answer feedback (strengths, gaps, ideal outline) and a grade card with per-question breakdown — exportable as Markdown or PDF. |
+| 6 | **Mock Interview Engine** | Adaptive role-, level-, and focus-area-matched questions that probe weak spots across turns; structured per-answer feedback (strengths, gaps, ideal outline) and a grade card with per-question breakdown — exportable as Markdown or PDF. JD gap analysis can seed a focused interview session directly. |
 | 7 | **Roadmaps & Recommendations** | Semester roadmaps plus AI-generated milestone plans — phases of weeks with topics, build tasks, and checkpoints — plus skill-gap analysis, salary ranges, projects, certifications, and prioritized free/paid resources. Plans export as Markdown or PDF. |
 
 ## Architecture
@@ -39,7 +39,8 @@ React SPA (Vite + Tailwind)  ──REST/JSON──▶  Flask API (stateless)  �
 - **Stateless backend, stateful-feeling frontend.** The Flask API stores nothing between requests — chat history and session data are sent as bounded snapshots. The SPA owns persistence via `localStorage` (up to 10 conversations, 7-day retention). This keeps the backend horizontally scalable with zero database ops and gives users privacy by default: their data never leaves their browser except as prompt context.
 - **Single AI gateway.** Every feature funnels through `groq_client.py → ask_groq()`, which centralizes system prompts, input bounding, history trimming, model fallback (`gpt-oss-120b` → `gpt-oss-20b`), and retry on transient 429/503s — one file to swap providers.
 - **Version-controlled knowledge base.** `career_data.json` holds curated career roles, semester roadmaps, skills, salaries, and resources — data, not user data, so static JSON beats a database here.
-- **Security by default.** Secrets in `.env` (git-ignored), per-IP rate limiting on expensive endpoints, 3 MB upload cap, strict file-type validation, production CORS allowlist, structured logging without sensitive data.
+- **Security by default.** Secrets in `.env` (git-ignored), per-IP rate limiting on expensive endpoints (client IP derived from `request.remote_addr`; `X-Forwarded-For` is honored only when `TRUST_PROXY=true` enables ProxyFix for a known proxy hop), 3 MB upload cap, strict file-type validation, production CORS allowlist, structured logging without sensitive data.
+- **Structured LLM contracts.** Resume scoring, interview Q&A, JD alignment, and milestone plans all request strict JSON schemas from Groq, parsed via shared safe-extraction helpers with per-field sanitization — and each feature keeps a legacy/free-text or knowledge-base fallback so the app degrades gracefully instead of failing.
 
 ## Tech stack
 
@@ -50,6 +51,27 @@ React SPA (Vite + Tailwind)  ──REST/JSON──▶  Flask API (stateless)  �
 | AI | Groq (`openai/gpt-oss-120b` with `gpt-oss-20b` fallback) |
 | Data | `career_data.json` knowledge base · browser `localStorage` |
 | Deploy | Dockerfile · Procfile · render.yaml (Render) |
+
+## API surface
+
+All endpoints live under `/api` on the Flask backend. Expensive routes are per-IP rate-limited.
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/session/new` | POST | Create a stateless chat session + welcome message |
+| `/chat` | POST | Mentor reply with bounded history + session snapshot |
+| `/resume/analyze` | POST | Structured resume scoring (file upload or `text`) |
+| `/resume/build` | POST | Generate an ATS-optimized resume JSON |
+| `/jd/analyze` | POST | JD↔resume alignment: matched/missing skills, fit summary, interview focus topics |
+| `/document/correct` | POST | Grammar/professional/academic document correction |
+| `/interview/start` | POST | Begin adaptive mock interview (`role`, `level`, `focus_area`) |
+| `/interview/answer` | POST | Submit an answer → structured feedback + next question |
+| `/careers` | GET | Summary of all curated career roles |
+| `/roadmap` | POST | Semester-wise roadmap from the knowledge base |
+| `/roadmap/plan` | POST | AI milestone plan: phases → weeks → build tasks + checkpoints (KB fallback) |
+| `/recommendations` | POST | Prioritized learning resources |
+| `/skill-gap` | POST | Skill gap vs. a target role |
+| `/status`, `/health` | GET | Service status / health checks |
 
 ## Quick start
 
@@ -80,7 +102,7 @@ On Windows, `start.bat` runs both servers automatically.
 │   ├── groq_client.py    LLM gateway: prompts, fallback, retry
 │   ├── chat_engine.py    Profiling state machine + mentor responses
 │   ├── resume_analyzer.py / resume_builder.py / doc_corrector.py / interview_engine.py
-│   ├── roadmap_engine/   Roadmap generator + recommendation engine
+│   ├── roadmap_engine/   Roadmap generator, recommendation engine, milestone planner
 │   └── knowledge_base/   career_data.json — curated roles, roadmaps, resources
 ├── frontend/         React + Vite SPA
 │   └── src/              Pages, components, SessionContext (localStorage state), API client
