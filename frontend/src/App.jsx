@@ -49,7 +49,7 @@ export default function App() {
                 <div className="bg-orb bg-orb-2" />
                 <div className="bg-orb bg-orb-3" />
 
-                <div className="relative z-10 min-h-screen flex gap-3 p-3">
+                <div className="relative z-10 h-dvh flex gap-3 p-3">
                     <Sidebar />
                     <div className="flex-1 flex flex-col gap-3 min-w-0">
                         <Topbar />

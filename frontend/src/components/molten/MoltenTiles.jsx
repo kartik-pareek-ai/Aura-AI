@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import InkCanvas from './InkCanvas.jsx'
 
 export const INK_TILES = ['#ff4b3a', '#9ff27a', '#ff6a1a', '#c9a7ff', '#4aa3ff', '#ffc2a1', '#ff8fd0', '#3fe0c5', '#ffb000', '#8ad1ff', '#ff4b3a', '#9ff27a']
@@ -9,11 +10,10 @@ export const INK_TILES = ['#ff4b3a', '#9ff27a', '#ff6a1a', '#c9a7ff', '#4aa3ff',
  * `tiles`: [{tile, ink, title, kind, year, href, icon, label}]
  */
 export default function MoltenTiles({ kicker, title, tiles, className = '' }) {
-    const paintTiles = useCallback((ctx, box) => {
+    const paintTiles = useCallback((ctx, box, d, sec) => {
         // ctx is pre-scaled by devicePixelRatio — work in CSS pixels
         ctx.fillStyle = '#f6d400'
         ctx.fillRect(0, 0, box.w, box.h)
-        const sec = ctx.canvas.parentElement
         const cards = sec ? Array.from(sec.querySelectorAll('[data-card]')) : []
         const o = sec ? sec.getBoundingClientRect() : { left: 0, top: 0 }
         cards.forEach((el, i) => {
@@ -34,7 +34,7 @@ export default function MoltenTiles({ kicker, title, tiles, className = '' }) {
                 <ul className="grid grid-cols-2 md:grid-cols-3 gap-0">
                     {tiles.map((t, i) => (
                         <li key={i} className="relative aspect-square flex items-center justify-center" data-card="">
-                            <a href={t.href || '#'} className="absolute inset-0" aria-label={t.label || t.title} />
+                            <Link to={t.href || '#'} className="absolute inset-0" aria-label={t.label || t.title} />
                             <div className="pointer-events-none flex flex-col items-center gap-3 px-4 text-center">
                                 {t.icon && <span className="text-[#0d0d0d]">{t.icon}</span>}
                                 <span className="text-[13px] sm:text-[15px] font-bold uppercase tracking-[0.06em] text-[#0d0d0d]">{t.label || t.title}</span>

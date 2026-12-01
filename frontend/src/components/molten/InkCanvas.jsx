@@ -74,7 +74,7 @@ export default function InkCanvas({
             const x = c.getContext('2d')
             if (!x) return
             x.scale(D, D)
-            paintTiles(x, boxSize, D)
+            paintTiles(x, boxSize, D, box)
             uploadTex(g, c)
         }
         size()
@@ -177,7 +177,7 @@ export default function InkCanvas({
 
             // ---- mode 0: ink trail ----
             if (!inView()) { draw([], 0, ink, tn); return }
-            const unit = nameBox.h / 180 || boxSize.h / 600
+            const unit = masks.length ? nameBox.h / 180 : boxSize.h / 600
 
             // intro: hanging drop over the top of the box + scripted swoosh
             if (!still && intro !== 'none' && t >= 0 && t < 4.2) {

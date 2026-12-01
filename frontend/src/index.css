@@ -209,7 +209,7 @@ body {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--primary-ink);
-  box-shadow: 3px 3px 0 rgb(var(--line-rgb) / 0.5);
+  box-shadow: 3px 3px 0 rgba(var(--line-rgb), 0.5);
 }
 .seg:focus-visible {
   outline: 2px solid var(--primary);
@@ -295,7 +295,7 @@ body {
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   font-family: 'Inter Tight', sans-serif;
   font-size: 0.92rem;
-  box-shadow: 4px 4px 0 rgb(var(--line-rgb) / 0.85);
+  box-shadow: 4px 4px 0 rgba(var(--line-rgb), 0.85);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -304,20 +304,20 @@ body {
 
 .btn-primary:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 rgb(var(--line-rgb) / 0.85);
+  box-shadow: 5px 5px 0 rgba(var(--line-rgb), 0.85);
   filter: brightness(1.06);
 }
 
 .btn-primary:active {
   transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 rgb(var(--line-rgb) / 0.85);
+  box-shadow: 1px 1px 0 rgba(var(--line-rgb), 0.85);
 }
 
 .btn-primary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   transform: none;
-  box-shadow: 4px 4px 0 rgb(var(--line-rgb) / 0.5);
+  box-shadow: 4px 4px 0 rgba(var(--line-rgb), 0.5);
 }
 
 .btn-ghost {
@@ -429,7 +429,7 @@ h3 {
   border-radius: 18px 18px 4px 18px;
   padding: 0.95rem 1.35rem;
   word-break: break-word;
-  box-shadow: 3px 3px 0 rgb(var(--line-rgb) / 0.5);
+  box-shadow: 3px 3px 0 rgba(var(--line-rgb), 0.5);
 }
 
 .chat-bubble-bot {
