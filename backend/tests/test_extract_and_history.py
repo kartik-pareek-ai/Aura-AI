@@ -68,6 +68,15 @@ def test_extract_corrupt_pdf_returns_422(client):
     assert res.status_code == 422
 
 
+def test_docx_zip_bomb_rejected():
+    import zipfile
+    from resume_analyzer import extract_text_from_file, MAX_DOCX_UNCOMPRESSED_BYTES
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("word/document.xml", "x" * (MAX_DOCX_UNCOMPRESSED_BYTES + 1))
+    assert extract_text_from_file(buf.getvalue(), "bomb.docx") == ""
+
+
 def test_extract_docx_roundtrip(client):
     docx = pytest.importorskip("docx")
     doc = docx.Document()

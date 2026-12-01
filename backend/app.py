@@ -48,8 +48,10 @@ def create_app():
     app = Flask(__name__)
 
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "aura-ai-portfolio-secret-2025")
-    # Strict upload limit: 3MB max to protect server resources
-    app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
+    # Strict upload limit: 4MB request cap — covers a 3MB file plus bounded
+    # multipart/form overhead. Individual file payloads are still capped at
+    # 3MB inside each upload handler.
+    app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 
     # CORS Configuration
     # In production, ALLOWED_ORIGINS or FRONTEND_URL specifies the exact allowed domain(s)
@@ -267,6 +269,8 @@ def create_app():
                 if not file or file.filename == '':
                     return jsonify({"error": "No file selected."}), 400
                 file_content = file.read()
+                if len(file_content) > 3 * 1024 * 1024:
+                    return jsonify({"error": "File exceeds the 3MB maximum size limit."}), 413
                 result = analyze_resume(file_content=file_content, filename=file.filename)
             elif request.is_json:
                 data = request.get_json() or {}
@@ -452,6 +456,8 @@ def create_app():
                 correction_mode = request.form.get('correction_mode', 'full')
                 doc_type = request.form.get('doc_type', 'general')
                 file_content = file.read()
+                if len(file_content) > 3 * 1024 * 1024:
+                    return jsonify({"error": "File exceeds the 3MB maximum size limit."}), 413
                 result = correct_document(file_content=file_content, filename=file.filename, correction_mode=correction_mode, doc_type=doc_type)
             elif request.is_json:
                 data = request.get_json() or {}
@@ -620,7 +626,7 @@ def create_app():
     # Global payload too large error handler
     @app.errorhandler(413)
     def request_entity_too_large(error):
-        return jsonify({"error": "File size exceeds the 3MB limit. Please upload a smaller document."}), 413
+        return jsonify({"error": "Upload size exceeds the limit. Please upload a smaller document."}), 413
 
     # Global 404 handler
     @app.errorhandler(404)
