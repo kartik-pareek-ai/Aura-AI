@@ -4,14 +4,14 @@ import RoadmapCard from '../components/RoadmapCard.jsx'
 import SkillBadge from '../components/SkillBadge.jsx'
 import MilestonePlan from '../components/MilestonePlan.jsx'
 import { auraApi } from '../api/auraApi.js'
-import { Loader, Download, Map, CalendarRange } from 'lucide-react'
+import { Loader, Download, Map, CalendarRange, IndianRupee, Wrench, Target, Hammer } from 'lucide-react'
 
 const ROLES = [
-    { key: 'data_scientist', label: '📊 Data Scientist' },
-    { key: 'ml_engineer', label: '⚙️ ML Engineer' },
-    { key: 'ai_engineer', label: '🤖 AI Engineer' },
-    { key: 'full_stack_developer', label: '🌐 Full Stack' },
-    { key: 'cyber_security_analyst', label: '🔒 Cyber Security' },
+    { key: 'data_scientist', label: 'Data Scientist' },
+    { key: 'ml_engineer', label: 'ML Engineer' },
+    { key: 'ai_engineer', label: 'AI Engineer' },
+    { key: 'full_stack_developer', label: 'Full Stack' },
+    { key: 'cyber_security_analyst', label: 'Cyber Security' },
 ]
 
 export default function RoadmapsPage() {
@@ -64,49 +64,28 @@ export default function RoadmapsPage() {
                 </button>
             </div>
 
-            
-            <div className="flex gap-2.5 flex-wrap mb-6">
+            <div className="flex gap-2 flex-wrap mb-6" role="group" aria-label="Career track">
                 {ROLES.map(r => (
                     <button
                         key={r.key}
                         onClick={() => handleRoleChange(r.key)}
-                        style={{
-                            padding: '0.55rem 1.1rem',
-                            borderRadius: '24px',
-                            fontSize: '0.82rem',
-                            fontWeight: 500,
-                            fontFamily: 'Figtree, sans-serif',
-                            cursor: 'pointer',
-                            transition: 'all 0.2s',
-                            border: selectedRole === r.key
-                                ? '1px solid var(--primary)'
-                                : '1px solid var(--border-subtle)',
-                            background: selectedRole === r.key
-                                ? 'rgba(79, 70, 229, 0.1)'
-                                : 'var(--bg-secondary)',
-                            color: selectedRole === r.key ? 'var(--primary)' : 'var(--text-muted)',
-                        }}
+                        aria-pressed={selectedRole === r.key}
+                        className={`seg ${selectedRole === r.key ? 'active' : ''}`}
                     >
                         {r.label}
                     </button>
                 ))}
             </div>
 
-            
             {/* View toggle */}
-            <div style={{ display: 'flex', gap: 8, marginBottom: '1.5rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 4, maxWidth: 420 }}>
+            <div className="seg-group mb-6" role="group" aria-label="Roadmap view">
                 {[
                     { key: 'semester', label: 'Semester Path', icon: <Map size={14} /> },
                     { key: 'plan', label: 'Milestone Plan', icon: <CalendarRange size={14} /> },
                 ].map(v => (
                     <button key={v.key} onClick={() => setView(v.key)}
-                        style={{
-                            flex: 1, padding: '0.5rem', borderRadius: 9, border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', fontFamily: 'Figtree, sans-serif',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-                            background: view === v.key ? 'var(--primary)' : 'transparent',
-                            color: view === v.key ? '#fff' : 'var(--text-muted)', transition: 'all 0.2s',
-                            boxShadow: view === v.key ? 'var(--shadow-sm)' : 'none'
-                        }}>
+                        aria-pressed={view === v.key}
+                        className={`seg inline-flex items-center gap-1.5 ${view === v.key ? 'active' : ''}`}>
                         {v.icon}{v.label}
                     </button>
                 ))}
@@ -118,21 +97,14 @@ export default function RoadmapsPage() {
             <>
             <div className="flex items-center gap-3 mb-8">
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>Current Semester:</span>
-                <div className="flex gap-1.5">
+                <div className="flex gap-1.5" role="group" aria-label="Semester">
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(s => (
                         <button
                             key={s}
                             onClick={() => setSemester(s)}
-                            style={{
-                                width: '34px', height: '34px',
-                                borderRadius: '8px', fontSize: '0.82rem', fontWeight: 600,
-                                fontFamily: 'Figtree, sans-serif', cursor: 'pointer', transition: 'all 0.2s',
-                                border: semester === s ? 'none' : '1px solid var(--border-subtle)',
-                                background: semester === s
-                                    ? 'var(--primary)'
-                                    : 'var(--bg-secondary)',
-                                color: semester === s ? '#FFFFFF' : 'var(--text-muted)',
-                            }}
+                            aria-pressed={semester === s}
+                            className={`seg tnum ${semester === s ? 'active' : ''}`}
+                            style={{ minWidth: '2.4rem', padding: '0.45rem 0.6rem' }}
                         >{s}</button>
                     ))}
                 </div>
@@ -166,7 +138,7 @@ export default function RoadmapsPage() {
                                 </div>
                                 
                                 <div className="text-right">
-                                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary)' }}>
+                                    <div className="tnum" style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary)' }}>
                                         {roadmap.skill_gap?.completion_percentage || 0}%
                                     </div>
                                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Readiness</div>
@@ -195,8 +167,8 @@ export default function RoadmapsPage() {
                     <div className="flex flex-col gap-4">
                         
                         <div className="glass-card p-5">
-                            <h3 style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
-                                💰 Salary Range (India)
+                            <h3 className="flex items-center gap-2" style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
+                                <IndianRupee size={15} color="var(--primary)" /> Salary Range (India)
                             </h3>
                             {[
                                 { label: 'Fresher', val: roadmap.salary_range?.fresher, color: '#10B981' },
@@ -205,15 +177,15 @@ export default function RoadmapsPage() {
                             ].map(s => (
                                 <div key={s.label} className="flex justify-between items-center mb-2">
                                     <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{s.label}</span>
-                                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: s.color }}>{s.val}</span>
+                                    <span className="tnum" style={{ fontSize: '0.85rem', fontWeight: 600, color: s.color }}>{s.val}</span>
                                 </div>
                             ))}
                         </div>
 
                         
                         <div className="glass-card p-5">
-                            <h3 style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
-                                ⚙️ Tools & Frameworks
+                            <h3 className="flex items-center gap-2" style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
+                                <Wrench size={15} color="var(--primary)" /> Tools & Frameworks
                             </h3>
                             <div className="flex flex-wrap gap-1.5">
                                 {roadmap.tools_frameworks?.slice(0, 10).map(t => (
@@ -225,8 +197,8 @@ export default function RoadmapsPage() {
                         
                         {roadmap.skill_gap?.missing?.length > 0 && (
                             <div className="glass-card p-5">
-                                <h3 style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
-                                    🎯 Skills to Build
+                                <h3 className="flex items-center gap-2" style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
+                                    <Target size={15} color="var(--primary)" /> Skills to Build
                                 </h3>
                                 <div className="flex flex-wrap gap-1.5">
                                     {roadmap.skill_gap.missing.slice(0, 8).map(s => (
@@ -238,8 +210,8 @@ export default function RoadmapsPage() {
 
                         
                         <div className="glass-card p-5">
-                            <h3 style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
-                                🏗️ Projects to Build
+                            <h3 className="flex items-center gap-2" style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
+                                <Hammer size={15} color="var(--primary)" /> Projects to Build
                             </h3>
                             {roadmap.projects?.slice(0, 4).map(p => (
                                 <div key={p} className="flex items-start gap-2 mb-1.5">

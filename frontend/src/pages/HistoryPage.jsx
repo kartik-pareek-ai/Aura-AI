@@ -40,8 +40,8 @@ function ResumeCard({ ev, prevScore }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '1.4rem', fontWeight: 800, color: score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)', fontFamily: 'Figtree, sans-serif' }}>{score ?? '—'}</span>
-                        <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>/100</span>
+                        <span className="tnum" style={{ fontSize: '1.4rem', fontWeight: 800, color: score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)', fontFamily: 'Figtree, sans-serif' }}>{score ?? '—'}</span>
+                        <span className="tnum" style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>/100</span>
                         <ScoreDelta score={score} previous={prevScore} />
                         {ats && <Chip color={atsColor[ats] || 'var(--text-muted)'}>ATS {ats}</Chip>}
                     </div>
@@ -98,8 +98,8 @@ function InterviewCard({ ev }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '1.2rem', fontWeight: 800, color: gc, fontFamily: 'Figtree, sans-serif' }}>{p.grade || '—'}</span>
-                        <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{p.overall_score != null ? `${p.overall_score}%` : ''}</span>
+                        <span className="tnum" style={{ fontSize: '1.2rem', fontWeight: 800, color: gc, fontFamily: 'Figtree, sans-serif' }}>{p.grade || '—'}</span>
+                        <span className="tnum" style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{p.overall_score != null ? `${p.overall_score}%` : ''}</span>
                         <Chip>{p.role || 'Role'} · {p.level || ''}</Chip>
                     </div>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.78rem', marginTop: 4 }}>{fmtDate(ev.created_at)} · {p.total_questions || (p.scores || []).length} questions</p>

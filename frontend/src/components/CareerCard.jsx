@@ -1,41 +1,33 @@
-import { TrendingUp, DollarSign } from 'lucide-react'
+import { TrendingUp, DollarSign, BarChart3, Cpu, Bot, Globe, ShieldCheck, Target } from 'lucide-react'
 import SkillBadge from './SkillBadge.jsx'
 
 const ROLE_ICONS = {
-    data_scientist: '📊',
-    ml_engineer: '⚙️',
-    ai_engineer: '🤖',
-    full_stack_developer: '🌐',
-    cyber_security_analyst: '🔒',
+    data_scientist: BarChart3,
+    ml_engineer: Cpu,
+    ai_engineer: Bot,
+    full_stack_developer: Globe,
+    cyber_security_analyst: ShieldCheck,
 }
 
 export default function CareerCard({ career, onClick }) {
-    const icon = ROLE_ICONS[career.key] || '🎯'
+    const Icon = ROLE_ICONS[career.key] || Target
     return (
         <div
             onClick={() => onClick && onClick(career)}
-            className="glass-card p-5 cursor-pointer group"
-            style={{ transition: 'all 0.25s ease', position: 'relative', overflow: 'hidden' }}
-            onMouseEnter={e => {
-                e.currentTarget.style.transform = 'translateY(-4px)'
-                e.currentTarget.style.borderColor = 'rgba(232,137,47,0.45)'
-                e.currentTarget.style.boxShadow = '0 12px 40px rgba(232,137,47,0.15)'
-            }}
-            onMouseLeave={e => {
-                e.currentTarget.style.transform = 'translateY(0)'
-                e.currentTarget.style.borderColor = 'rgba(244,239,228,0.14)'
-                e.currentTarget.style.boxShadow = 'none'
-            }}
+            className="glass-card card-lift p-5 cursor-pointer"
+            style={{ position: 'relative', overflow: 'hidden' }}
         >
-            
+
             <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                    <div className="text-3xl">{icon}</div>
+                    <div className="icon-tile w-11 h-11">
+                        <Icon size={20} color="var(--primary)" />
+                    </div>
                     <div>
                         <h3 style={{ fontWeight: 700, fontSize: '1.05rem', color: '#f0f0ff', marginBottom: '0.15rem' }}>
                             {career.title}
                         </h3>
-                        <div className="flex items-center gap-1" style={{ color: 'var(--secondary)', fontSize: '0.78rem', fontWeight: 500 }}>
+                        <div className="flex items-center gap-1 tnum" style={{ color: 'var(--secondary)', fontSize: '0.78rem', fontWeight: 500 }}>
                             <DollarSign size={11} />
                             <span>{career.salary_range?.fresher} → {career.salary_range?.senior}</span>
                         </div>

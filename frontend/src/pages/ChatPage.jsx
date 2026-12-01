@@ -160,7 +160,7 @@ export default function ChatPage() {
                                     <div className="text-[13px] font-semibold text-cream-100 truncate">
                                         {profile.name || 'You'}
                                     </div>
-                                    <div className="text-[11px] text-cream-500">
+                                    <div className="tnum text-[11px] text-cream-500">
                                         Sem {profile.current_semester} · {profile.weekly_study_hours}h/week
                                     </div>
                                 </div>

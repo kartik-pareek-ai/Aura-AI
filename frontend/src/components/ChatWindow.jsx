@@ -85,7 +85,7 @@ export default function ChatWindow() {
                                 key={item.title}
                                 onClick={() => send(item.prompt)}
                                 disabled={isTyping}
-                                className="group glass-card p-4 rounded-xl text-left flex items-start gap-3.5 hover:border-[rgba(232,137,47,0.4)] disabled:opacity-50 transition-colors"
+                                className="group glass-card card-lift p-4 rounded-xl text-left flex items-start gap-3.5 hover:border-[rgba(232,137,47,0.4)] disabled:opacity-50 transition-colors"
                             >
                                 <div className="p-2 rounded-lg bg-[rgba(232,137,47,0.1)] border border-[rgba(232,137,47,0.2)] text-ember-300 flex-shrink-0">
                                     {item.icon}

@@ -6,10 +6,10 @@ import {
 } from 'lucide-react'
 
 const MODES = [
-    { id: 'full', label: '✨ Full Correction', desc: 'Grammar + Style + Flow + Tone' },
-    { id: 'grammar', label: '📝 Grammar Only', desc: 'Fix spelling & grammar' },
-    { id: 'professional', label: '💼 Professional', desc: 'Business-ready tone' },
-    { id: 'academic', label: '🎓 Academic', desc: 'Formal academic style' },
+    { id: 'full', label: 'Full Correction', desc: 'Grammar + Style + Flow + Tone' },
+    { id: 'grammar', label: 'Grammar Only', desc: 'Fix spelling & grammar' },
+    { id: 'professional', label: 'Professional', desc: 'Business-ready tone' },
+    { id: 'academic', label: 'Academic', desc: 'Formal academic style' },
 ]
 const DOC_TYPES = [
     { id: 'general', label: 'General' }, { id: 'email', label: 'Email' },
@@ -109,13 +109,11 @@ export default function DocCorrectorPage() {
                 </div>
 
                 
-                <div style={{ display: 'flex', gap: 8, marginBottom: '1.5rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 4, maxWidth: 340, margin: '0 auto 1.5rem' }}>
+                <div className="seg-group mb-8" role="group" aria-label="Input mode" style={{ display: 'flex', margin: '0 auto 1.5rem' }}>
                     {[['paste', 'Paste Text'], ['upload', 'Upload File']].map(([m, lbl]) => (
-                        <button key={m} onClick={() => setInputMode(m)} style={{
-                            flex: 1, padding: '0.5rem', borderRadius: 9, border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', fontFamily: 'Figtree, sans-serif',
-                            background: inputMode === m ? 'var(--primary)' : 'transparent',
-                            color: inputMode === m ? 'var(--primary-ink)' : 'var(--text-muted)', transition: 'all 0.2s',
-                        }}>{lbl}</button>
+                        <button key={m} onClick={() => setInputMode(m)} aria-pressed={inputMode === m}
+                            className={`seg ${inputMode === m ? 'active' : ''}`}
+                            style={{ flex: 1 }}>{lbl}</button>
                     ))}
                 </div>
 
@@ -218,7 +216,7 @@ export default function DocCorrectorPage() {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
                             
                             <div className="glass-card" style={{ padding: '1.25rem', textAlign: 'center' }}>
-                                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: improvementColor(result.improvement_score || 80) }}>
+                                <div className="tnum" style={{ fontSize: '2.5rem', fontWeight: 800, color: improvementColor(result.improvement_score || 80) }}>
                                     {result.improvement_score || 80}
                                 </div>
                                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>Quality Score</div>
@@ -227,7 +225,7 @@ export default function DocCorrectorPage() {
 
                             
                             <div className="glass-card" style={{ padding: '1.25rem', textAlign: 'center' }}>
-                                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#3B82F6' }}>
+                                <div className="tnum" style={{ fontSize: '2.5rem', fontWeight: 800, color: '#3B82F6' }}>
                                     {result.error_count || result.changes_summary?.reduce((s, c) => s + (c.count || 0), 0) || 0}
                                 </div>
                                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>Issues Fixed</div>
@@ -242,7 +240,7 @@ export default function DocCorrectorPage() {
                                             <span style={{ width: 8, height: 8, borderRadius: '50%', background: CHANGE_COLORS[ch.type] || '#6B7280', flexShrink: 0, display: 'inline-block' }} />
                                             <span style={{ color: 'var(--text-secondary)' }}>{ch.type}</span>
                                         </span>
-                                        <span style={{ fontWeight: 700, color: CHANGE_COLORS[ch.type] || '#6B7280' }}>{ch.count}</span>
+                                        <span className="tnum" style={{ fontWeight: 700, color: CHANGE_COLORS[ch.type] || '#6B7280' }}>{ch.count}</span>
                                     </div>
                                 ))}
                             </div>
@@ -251,8 +249,8 @@ export default function DocCorrectorPage() {
                         
                         {result.key_improvements?.length > 0 && (
                             <div className="glass-card" style={{ padding: '1.25rem', marginBottom: '1.25rem' }}>
-                                <h3 style={{ color: '#10B981', fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-                                    ✅ Key Improvements Made
+                                <h3 style={{ color: 'var(--success)', fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                    <CheckCircle size={15} /> Key Improvements Made
                                 </h3>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                                     {result.key_improvements.map((imp, i) => (

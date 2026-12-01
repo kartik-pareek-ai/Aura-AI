@@ -4,7 +4,8 @@ import {
     User, Mail, Phone, MapPin, Linkedin, Github, Globe,
     Briefcase, GraduationCap, Code2, FolderOpen, Award,
     Plus, Trash2, ChevronRight, ChevronLeft, Loader, Download,
-    Sparkles, Target, CheckCircle, RefreshCw, Copy, ClipboardCheck
+    Sparkles, Target, CheckCircle, RefreshCw, Copy, ClipboardCheck,
+    Rocket, ClipboardList, Square, Palette
 } from 'lucide-react'
 
 
@@ -26,10 +27,10 @@ const STEPS = [
 ]
 
 const TEMPLATES = [
-    { id: 'modern', label: '🚀 Modern', desc: 'Clean & contemporary' },
-    { id: 'classic', label: '📋 Classic', desc: 'Traditional & formal' },
-    { id: 'minimal', label: '⬜ Minimal', desc: 'Simple & elegant' },
-    { id: 'creative', label: '🎨 Creative', desc: 'Bold & expressive' },
+    { id: 'modern', label: 'Modern', desc: 'Clean & contemporary', Icon: Rocket },
+    { id: 'classic', label: 'Classic', desc: 'Traditional & formal', Icon: ClipboardList },
+    { id: 'minimal', label: 'Minimal', desc: 'Simple & elegant', Icon: Square },
+    { id: 'creative', label: 'Creative', desc: 'Bold & expressive', Icon: Palette },
 ]
 
 
@@ -120,13 +121,19 @@ const ResumePreview = ({ data, aiResult, template }) => {
                 <h1 style={{ fontSize: '1.9rem', fontWeight: 700, color: '#111', margin: '0 0 0.3rem', fontFamily: 'Figtree, sans-serif', letterSpacing: '-0.5px' }}>
                     {personal.name || 'Your Name'}
                 </h1>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', fontSize: '0.78rem', color: '#555', fontFamily: 'Figtree, sans-serif' }}>
-                    {personal.email && <span>✉ {personal.email}</span>}
-                    {personal.phone && <span>📞 {personal.phone}</span>}
-                    {personal.location && <span>📍 {personal.location}</span>}
-                    {personal.linkedin && <span>🔗 {personal.linkedin}</span>}
-                    {personal.github && <span>💻 {personal.github}</span>}
-                    {personal.website && <span>🌐 {personal.website}</span>}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem', fontSize: '0.78rem', color: '#555', fontFamily: 'Figtree, sans-serif' }}>
+                    {[
+                        personal.email && { Icon: Mail, text: personal.email },
+                        personal.phone && { Icon: Phone, text: personal.phone },
+                        personal.location && { Icon: MapPin, text: personal.location },
+                        personal.linkedin && { Icon: Linkedin, text: personal.linkedin },
+                        personal.github && { Icon: Github, text: personal.github },
+                        personal.website && { Icon: Globe, text: personal.website },
+                    ].filter(Boolean).map(({ Icon, text }) => (
+                        <span key={text} className="flex items-center gap-1">
+                            <Icon size={11} /> {text}
+                        </span>
+                    ))}
                 </div>
             </div>
 
@@ -362,7 +369,7 @@ export default function ResumeBuilderPage() {
                     <SectionCard title="Work Experience" icon={Briefcase} color="#7fa8c9" onAdd={() => setExperience(e => [...e, emptyExp()])} addLabel="Add Job">
                         {experience.length === 0 && (
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', textAlign: 'center', padding: '1.5rem 0' }}>
-                                No experience? No problem! Fresher-friendly resume will be generated. 🎓
+                                No experience? No problem! Fresher-friendly resume will be generated.
                             </p>
                         )}
                         {experience.map((exp, i) => (
@@ -430,7 +437,7 @@ export default function ResumeBuilderPage() {
                         </SectionCard>
 
                         <SectionCard title="Projects" icon={FolderOpen} color="#e07b6a" onAdd={() => setProjects(p => [...p, emptyProj()])} addLabel="Add Project">
-                            {projects.length === 0 && <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '0.75rem 0' }}>Projects make your resume stand out! Add your best work. 🚀</p>}
+                            {projects.length === 0 && <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '0.75rem 0' }}>Projects make your resume stand out! Add your best work.</p>}
                             {projects.map((proj, i) => (
                                 <div key={proj.id} style={{ padding: '1rem', borderRadius: 10, background: 'var(--bg-secondary)', marginBottom: '0.75rem', border: '1px solid var(--border-subtle)' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.6rem' }}>
@@ -481,13 +488,15 @@ export default function ResumeBuilderPage() {
                                 <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '0.75rem' }}>Choose Template</label>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
                                     {TEMPLATES.map(t => (
-                                        <button key={t.id} onClick={() => setTemplate(t.id)} style={{
+                                        <button key={t.id} onClick={() => setTemplate(t.id)} aria-pressed={template === t.id} style={{
                                             padding: '0.75rem 1rem', borderRadius: 12, cursor: 'pointer', textAlign: 'left',
-                                            border: template === t.id ? '2px solid #EC4899' : '1px solid var(--border-subtle)',
-                                            background: template === t.id ? 'rgba(236,72,153,0.08)' : 'var(--bg-secondary)',
+                                            border: template === t.id ? '2px solid var(--primary)' : '1px solid var(--border-subtle)',
+                                            background: template === t.id ? 'rgba(232,137,47,0.1)' : 'var(--bg-secondary)',
                                             transition: 'all 0.2s'
                                         }}>
-                                            <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>{t.label}</div>
+                                            <div className="flex items-center gap-2" style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+                                                <t.Icon size={15} color={template === t.id ? 'var(--primary)' : 'var(--text-muted)'} /> {t.label}
+                                            </div>
                                             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>{t.desc}</div>
                                         </button>
                                     ))}
@@ -522,7 +531,7 @@ export default function ResumeBuilderPage() {
                                         </h3>
                                         {aiResult.tips.map((tip, i) => (
                                             <div key={i} style={{ display: 'flex', gap: 8, marginBottom: '0.5rem', fontSize: '0.83rem', color: 'var(--text-secondary)', alignItems: 'flex-start' }}>
-                                                <span style={{ color: '#10B981', flexShrink: 0 }}>✓</span>{tip}
+                                                <CheckCircle size={14} color="var(--success)" style={{ flexShrink: 0, marginTop: 2 }} />{tip}
                                             </div>
                                         ))}
                                     </div>

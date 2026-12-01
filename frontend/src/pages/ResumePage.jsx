@@ -28,7 +28,7 @@ const SectionBar = ({ label, score, max }) => {
         <div style={{ marginBottom: '0.75rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem', fontSize: '0.82rem' }}>
                 <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{label}</span>
-                <span style={{ color, fontWeight: 600 }}>{score}/{max}</span>
+                <span className="tnum" style={{ color, fontWeight: 600 }}>{score}/{max}</span>
             </div>
             <div style={{ height: 6, borderRadius: 3, background: 'var(--border-subtle)', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${pct}%`, borderRadius: 3, background: color, transition: 'width 1s ease' }} />
@@ -226,15 +226,11 @@ export default function ResumePage() {
                 </div>
 
                 
-                <div style={{ display: 'flex', gap: 8, marginBottom: '1.5rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 4, maxWidth: 380, margin: '0 auto 1.5rem' }}>
+                <div className="seg-group mb-8" role="group" aria-label="Resume input mode" style={{ display: 'flex', margin: '0 auto 1.5rem' }}>
                     {['upload', 'paste'].map(m => (
-                        <button key={m} onClick={() => setMode(m)}
-                            style={{
-                                flex: 1, padding: '0.5rem', borderRadius: 9, border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', fontFamily: 'Figtree, sans-serif',
-                                background: mode === m ? 'var(--primary)' : 'transparent',
-                                color: mode === m ? 'white' : 'var(--text-muted)', transition: 'all 0.2s',
-                                boxShadow: mode === m ? 'var(--shadow-sm)' : 'none'
-                            }}>
+                        <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
+                            className={`seg ${mode === m ? 'active' : ''}`}
+                            style={{ flex: 1 }}>
                             {m === 'upload' ? 'Upload File' : 'Paste Text'}
                         </button>
                     ))}
