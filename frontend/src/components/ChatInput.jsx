@@ -24,6 +24,7 @@ export default function ChatInput() {
     const baseRef = useRef('')
     const finalsRef = useRef('')
     const heardRef = useRef(false)
+    const finalHeardRef = useRef(false)
 
     const compose = (interim = '') => joinParts(baseRef.current, finalsRef.current, interim)
 
@@ -32,6 +33,7 @@ export default function ChatInput() {
         onInterim: (partial) => { heardRef.current = true; setText(compose(partial)) },
         onFinal: (segment) => {
             heardRef.current = true
+            finalHeardRef.current = true
             finalsRef.current = joinParts(finalsRef.current, segment)
             setText(compose())
         },
@@ -39,10 +41,12 @@ export default function ChatInput() {
             const composed = compose().trim()
             const base = baseRef.current
             const heard = heardRef.current
+            const finalized = finalHeardRef.current
             finalsRef.current = ''
             baseRef.current = ''
             heardRef.current = false
-            if (heard && composed.length >= 2 && !isTyping) {
+            finalHeardRef.current = false
+            if (finalized && composed.length >= 2 && !isTyping) {
                 setText('')
                 send(composed)
                 textareaRef.current?.focus()
@@ -66,6 +70,7 @@ export default function ChatInput() {
         baseRef.current = text.trim()
         finalsRef.current = ''
         heardRef.current = false
+        finalHeardRef.current = false
         setText(baseRef.current)
         voice.start()
     }
@@ -102,13 +107,13 @@ export default function ChatInput() {
                     onChange={e => setText(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder={voice.listening ? 'Listening… speak now' : 'Ask about a career, roadmap, resume, or interview…'}
-                    disabled={isTyping}
+                    disabled={isTyping || voice.listening}
                     rows={1}
                     className="flex-1 bg-transparent text-[14px] text-[color:var(--text-primary)] placeholder:text-[color:var(--text-dim)]/70 px-3 py-2 outline-none resize-none max-h-32 leading-relaxed"
                 />
                 {voice.supported && (
                     <>
-                        {!isTyping && <VoiceLangSelect lang={lang} onChange={setLang} className="hidden sm:block self-center" />}
+                        {!isTyping && <VoiceLangSelect lang={lang} onChange={setLang} className="self-center" />}
                         {(!isTyping || voice.listening) && <MicButton listening={voice.listening} onClick={toggleVoice} />}
                     </>
                 )}
