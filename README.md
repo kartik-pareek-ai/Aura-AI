@@ -6,7 +6,7 @@
 
 **Video Demo:** https://youtu.be/aQhjyn44JDw
 
-**Built by:** Kartik Pareek (team lead), Vijay Dhakad, and Anubhav Joshi · Jaipur, India · CS50x 2026
+**Built by:** Kartik Pareek (team lead), Vijay Dhakad, and Anubhav Joshi · Jaipur, India
 
 ---
 
@@ -157,7 +157,7 @@ A GitHub Actions workflow (`.github/workflows/ci.yml`) runs `compileall` + `pyte
 
 ## Acknowledgements
 
-Built with Flask, React, Vite, Tailwind CSS, and the Groq API. Aura AI was created as a team project for CS50x 2026: Kartik Pareek led the architecture and overall build, with contributions from Vijay Dhakad and Anubhav Joshi.
+Built with Flask, React, Vite, Tailwind CSS, and the Groq API. Aura AI was created as a first-year team project: Kartik Pareek led the architecture and overall build, with contributions from Vijay Dhakad and Anubhav Joshi.
 
 ## Contributors
 
