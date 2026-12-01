@@ -96,7 +96,7 @@ export default function HomePage() {
                         <MagneticButton
                             type="submit"
                             disabled={!promptText.trim()}
-                            className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[color:var(--primary)] px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110 disabled:opacity-40 disabled:hover:bg-[color:var(--primary)] transition-colors"
+                            className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[color:var(--primary)] px-4 py-2 text-[13px] font-semibold text-[color:var(--primary-ink)] hover:brightness-110 disabled:opacity-40 disabled:hover:bg-[color:var(--primary)] transition-colors"
                         >
                             Ask
                             <ArrowRight size={14} />

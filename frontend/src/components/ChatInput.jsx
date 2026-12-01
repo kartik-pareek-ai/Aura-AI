@@ -62,7 +62,7 @@ export default function ChatInput() {
                     aria-label="Send message"
                     className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all ${
                         text.trim() && !isTyping
-                            ? 'bg-[color:var(--primary)] text-white hover:brightness-110 active:scale-95'
+                            ? 'bg-[color:var(--primary)] text-[color:var(--primary-ink)] hover:brightness-110 active:scale-95'
                             : 'bg-[rgba(var(--line-rgb),0.06)] text-[color:var(--text-dim)]/50 cursor-not-allowed'
                     }`}
                 >

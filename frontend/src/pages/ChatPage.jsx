@@ -66,7 +66,7 @@ export default function ChatPage() {
                 <div className="flex items-center justify-between mb-5">
                     <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-[color:var(--primary)] flex items-center justify-center">
-                            <span className="font-serif italic text-white text-sm leading-none pt-0.5">A</span>
+                            <span className="font-serif italic text-[color:var(--primary-ink)] text-sm leading-none pt-0.5">A</span>
                         </div>
                         <div>
                             <div className="font-serif text-[15px] text-[color:var(--text-primary)] leading-tight">Aura</div>
@@ -90,7 +90,7 @@ export default function ChatPage() {
                 {/* New chat */}
                 <button
                     onClick={createNewChat}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-[13px] font-semibold bg-[color:var(--primary)] text-white hover:brightness-110 transition-colors mb-5"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-[13px] font-semibold bg-[color:var(--primary)] text-[color:var(--primary-ink)] hover:brightness-110 transition-colors mb-5"
                 >
                     <Plus size={15} />
                     <span>New conversation</span>

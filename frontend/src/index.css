@@ -288,7 +288,7 @@ body {
 }
 
 .glass-card-light {
-  background: rgba(var(--bg-card), 0.55);
+  background: var(--bg-card);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;

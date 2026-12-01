@@ -105,7 +105,7 @@ export default function CareersPage() {
                                         {career.tags.map(t => (
                                             <span key={t} style={{
                                                 padding: '2px 8px', borderRadius: 20, fontSize: '0.7rem',
-                                                background: `${color}10`, color: color, border: `1px solid ${color}30`, fontWeight: 500
+                                                background: `color-mix(in srgb, ${color} 10%, transparent)`, color: color, border: `1px solid color-mix(in srgb, ${color} 30%, transparent)`, fontWeight: 500
                                             }}>{t}</span>
                                         ))}
                                     </div>

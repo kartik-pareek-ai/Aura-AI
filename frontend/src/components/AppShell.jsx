@@ -100,7 +100,7 @@ export function Sidebar() {
                     <span className="text-[12.5px] font-bold text-[color:var(--text-primary)]">Your roadmap</span>
                 </div>
                 <p className="text-[11.5px] leading-relaxed text-[color:var(--text-muted)] mb-3">
-                    Semester paths, milestone plans, and interview scores — all saved privately in this browser.
+                    Semester paths, milestone plans, and interview scores — synced to your private workspace history.
                 </p>
                 <div className="flex gap-2">
                     <NavLink to="/roadmaps" className="flex-1 text-center text-[11.5px] font-semibold rounded-full py-1.5 bg-[color:var(--accent-100)] text-[color:var(--primary)] border border-[rgba(var(--accent-rgb),0.25)]">

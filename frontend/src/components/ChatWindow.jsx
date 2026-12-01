@@ -72,7 +72,7 @@ export default function ChatWindow() {
                                 </>
                             )}
                         </h2>
-                        <p className="text-[13.5px] text-[color:var(--text-dim)] max-w-md mx-auto leading-relaxed">
+                        <p className="text-[13.5px] text-[color:var(--text-muted)] max-w-md mx-auto leading-relaxed">
                             {hasProfile
                                 ? `I've noted your profile — ${sessionInfo.current_semester ? `semester ${sessionInfo.current_semester}, ` : ''}${sessionInfo.weekly_study_hours}h/week. Every answer below will be shaped by it.`
                                 : 'Ask anything below or type your own question. Tell me your goal and I\'ll build the plan around it.'}
@@ -94,7 +94,7 @@ export default function ChatWindow() {
                                     <div className="text-[13px] font-semibold text-[color:var(--text-primary)] group-hover:text-[color:var(--primary)] transition-colors">
                                         {item.title}
                                     </div>
-                                    <div className="text-[11.5px] text-[color:var(--text-dim)] line-clamp-2 mt-0.5 leading-relaxed">
+                                    <div className="text-[11.5px] text-[color:var(--text-muted)] line-clamp-2 mt-0.5 leading-relaxed">
                                         {item.desc}
                                     </div>
                                 </div>

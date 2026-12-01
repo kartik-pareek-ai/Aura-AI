@@ -97,7 +97,7 @@ export default function DocCorrectorPage() {
                 <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: '0.6rem' }}>
                         <div style={{ padding: '0.5rem', borderRadius: 12, background: 'var(--primary)', boxShadow: '0 4px 20px rgba(var(--accent-rgb),0.35)' }}>
-                            <Wand2 size={22} color="white" />
+                            <Wand2 size={22} color="var(--primary-ink)" />
                         </div>
                     </div>
                     <h1 className="logo-text" style={{ fontSize: '2.2rem', display: 'block', marginBottom: '0.4rem', color: 'var(--text-primary)' }}>
