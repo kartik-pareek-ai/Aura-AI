@@ -143,7 +143,7 @@ export default function InterviewPage() {
                                 width: '100%', padding: '0.7rem 1rem', background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
                                 borderRadius: 10, color: 'var(--text-primary)', fontSize: '0.95rem', fontFamily: 'Figtree, sans-serif', outline: 'none'
                             }}>
-                            {CAREER_FIELDS.map(f => <option key={f} value={f}>{f}</option>)}
+                            {(CAREER_FIELDS.includes(role) ? CAREER_FIELDS : [role, ...CAREER_FIELDS]).map(f => <option key={f} value={f}>{f}</option>)}
                         </select>
                         <input placeholder="Ya custom field likho: e.g. Graphic Designer, Chef, Pilot..."
                             onKeyDown={e => e.key === 'Enter' && setRole(e.target.value)}

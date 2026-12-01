@@ -93,6 +93,7 @@ export default function ResumePage() {
     const [jdRole, setJdRole] = useState('')
     const [jdLoading, setJdLoading] = useState(false)
     const [jdResult, setJdResult] = useState(null)
+    const [jdResultRole, setJdResultRole] = useState('')
     const [jdError, setJdError] = useState('')
     const fileRef = useRef()
 
@@ -129,12 +130,16 @@ export default function ResumePage() {
             return
         }
         setJdLoading(true); setJdError(''); setJdResult(null)
+        const submittedRole = jdRole.trim()
         try {
             // Attach the pasted resume text when available so alignment is resume-aware
             const resumeSnippet = mode === 'paste' ? text.trim().slice(0, 12000) : ''
-            const data = await auraApi.analyzeJd({ jdText: trimmed, resumeText: resumeSnippet, targetRole: jdRole.trim() })
+            const data = await auraApi.analyzeJd({ jdText: trimmed, resumeText: resumeSnippet, targetRole: submittedRole })
             if (data.error) setJdError(data.error)
-            else setJdResult(data)
+            else {
+                setJdResult(data)
+                setJdResultRole(submittedRole)
+            }
         } catch (e) {
             setJdError(e.message || 'Could not reach the server. Check your connection and try again.')
         }
@@ -301,7 +306,7 @@ export default function ResumePage() {
                                         ].join(', ').slice(0, 150)
                                         navigate('/interview', {
                                             state: {
-                                                role: jdRole.trim() || 'Software Engineer',
+                                                role: jdResultRole || 'Software Engineer',
                                                 focusArea: focusBits,
                                                 autostart: true,
                                             }
