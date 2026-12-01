@@ -42,7 +42,7 @@ function ResumeCard({ ev, prevScore }) {
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                         {score != null ? (
-                            <CountUp value={score} style={{ fontSize: '1.4rem', fontWeight: 800, color: score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)', fontFamily: 'Figtree, sans-serif', display: 'inline-block' }} />
+                            <CountUp value={score} style={{ fontSize: '1.4rem', fontWeight: 800, color: score >= 75 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)', fontFamily: "'Plus Jakarta Sans', sans-serif", display: 'inline-block' }} />
                         ) : (
                             <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-muted)' }}>—</span>
                         )}
@@ -103,7 +103,7 @@ function InterviewCard({ ev }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <span className="tnum" style={{ fontSize: '1.2rem', fontWeight: 800, color: gc, fontFamily: 'Figtree, sans-serif' }}>{p.grade || '—'}</span>
+                        <span className="tnum" style={{ fontSize: '1.2rem', fontWeight: 800, color: gc, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{p.grade || '—'}</span>
                         <span className="tnum" style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{p.overall_score != null ? `${p.overall_score}%` : ''}</span>
                         <Chip>{p.role || 'Role'} · {p.level || ''}</Chip>
                     </div>
@@ -158,7 +158,7 @@ export default function HistoryPage() {
     const resumeEvents = byKind('resume_analysis')
 
     return (
-        <div className="page-enter" style={{ minHeight: '100vh', padding: '2rem 1rem' }}>
+        <div className="page-enter" style={{ minHeight: 'calc(100vh - 100px)', padding: '2rem 1rem' }}>
             <div style={{ maxWidth: 860, margin: '0 auto' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2rem', flexWrap: 'wrap', gap: 12 }}>
                     <div>
@@ -189,7 +189,7 @@ export default function HistoryPage() {
                 </div>
 
                 {error && (
-                    <div style={{ padding: '0.8rem 1rem', marginBottom: '1.25rem', background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', borderRadius: 10, color: '#eda894', fontSize: '0.85rem' }}>{error}</div>
+                    <div style={{ padding: '0.8rem 1rem', marginBottom: '1.25rem', background: 'rgba(var(--danger-rgb),0.1)', border: '1px solid rgba(var(--danger-rgb),0.35)', borderRadius: 10, color: 'var(--danger-soft)', fontSize: '0.85rem' }}>{error}</div>
                 )}
 
                 {loading ? (

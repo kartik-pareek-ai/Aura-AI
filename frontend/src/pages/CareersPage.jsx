@@ -65,7 +65,7 @@ const ALL_CAREERS = [
     },
 ]
 
-const COLORS = ['#e8892f', '#7fa8c9', '#63b57a', '#d96c3f', '#cfa44e', '#b0714f']
+const COLORS = ['var(--primary)', 'var(--info)', 'var(--success)', 'var(--accent)', 'var(--warning)', 'var(--accent-800)']
 
 export default function CareersPage() {
     const navigate = useNavigate()
@@ -75,7 +75,7 @@ export default function CareersPage() {
             <div className="mb-10">
                 <h1 className="text-4xl font-black mb-3" style={{ color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
                     <RiseTitle text="Career" />{' '}
-                    <RiseTitle text="Paths" className="font-serif italic text-ember-300" delay={0.12} />
+                    <RiseTitle text="Paths" className="font-serif italic text-[color:var(--primary)]" delay={0.12} />
                 </h1>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
                     Explore 25+ career paths across all fields. Click any card, then chat with Aura for a personalized roadmap.

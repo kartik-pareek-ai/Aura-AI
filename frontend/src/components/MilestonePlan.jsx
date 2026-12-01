@@ -14,8 +14,8 @@ function WeekRow({ week }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <span style={{
                     minWidth: 34, height: 24, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'rgba(232,137,47,0.12)', border: '1px solid rgba(232,137,47,0.3)',
-                    color: '#f0c084', fontSize: '0.72rem', fontWeight: 700
+                    background: 'rgba(var(--accent-rgb),0.12)', border: '1px solid rgba(var(--accent-rgb),0.3)',
+                    color: 'var(--warning-soft)', fontSize: '0.72rem', fontWeight: 700
                 }} className="tnum">W{week.week}</span>
                 <span style={{ color: 'var(--text-primary)', fontSize: '0.85rem', fontWeight: 600 }}>{week.focus}</span>
             </div>
@@ -48,7 +48,7 @@ function PhaseCard({ phase, index, defaultOpen }) {
     const [open, setOpen] = useState(defaultOpen)
     return (
         <div style={{
-            border: `1px solid ${open ? 'rgba(232,137,47,0.35)' : 'var(--border-subtle)'}`,
+            border: `1px solid ${open ? 'rgba(var(--accent-rgb),0.35)' : 'var(--border-subtle)'}`,
             borderRadius: 16, background: 'var(--bg-card)', overflow: 'hidden',
             transition: 'border-color 0.2s ease'
         }}>
@@ -58,13 +58,13 @@ function PhaseCard({ phase, index, defaultOpen }) {
                 style={{
                     width: '100%', display: 'flex', alignItems: 'center', gap: 12,
                     padding: '1rem 1.25rem', background: 'transparent', border: 'none',
-                    cursor: 'pointer', textAlign: 'left', fontFamily: 'Figtree, sans-serif'
+                    cursor: 'pointer', textAlign: 'left', fontFamily: "'Plus Jakarta Sans', sans-serif"
                 }}
             >
                 <span style={{
                     width: 34, height: 34, borderRadius: 10, flexShrink: 0,
-                    background: 'rgba(232,137,47,0.12)', border: '1px solid rgba(232,137,47,0.3)',
-                    color: '#f0c084', fontSize: '0.8rem', fontWeight: 700,
+                    background: 'rgba(var(--accent-rgb),0.12)', border: '1px solid rgba(var(--accent-rgb),0.3)',
+                    color: 'var(--warning-soft)', fontSize: '0.8rem', fontWeight: 700,
                     display: 'flex', alignItems: 'center', justifyContent: 'center'
                 }} className="tnum">{index + 1}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
@@ -147,7 +147,7 @@ export default function MilestonePlan({ careerRole }) {
                             style={{
                                 width: '100%', padding: '0.6rem 0.9rem', background: 'var(--bg-secondary)',
                                 border: '1px solid var(--border-input)', borderRadius: 10,
-                                color: 'var(--text-primary)', fontSize: '0.85rem', fontFamily: 'Figtree, sans-serif', outline: 'none'
+                                color: 'var(--text-primary)', fontSize: '0.85rem', fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
                             }}
                         />
                     </div>
@@ -172,8 +172,8 @@ export default function MilestonePlan({ careerRole }) {
             )}
 
             {error && (
-                <div className="glass-card" style={{ padding: '1rem 1.25rem', borderColor: 'rgba(224,123,106,0.35)', background: 'rgba(224,123,106,0.08)' }}>
-                    <p style={{ color: '#eda894', fontSize: '0.85rem' }}>{error}</p>
+                <div className="glass-card" style={{ padding: '1rem 1.25rem', borderColor: 'rgba(var(--danger-rgb),0.35)', background: 'rgba(var(--danger-rgb),0.08)' }}>
+                    <p style={{ color: 'var(--danger-soft)', fontSize: '0.85rem' }}>{error}</p>
                 </div>
             )}
 

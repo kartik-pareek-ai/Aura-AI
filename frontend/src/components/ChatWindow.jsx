@@ -56,14 +56,14 @@ export default function ChatWindow() {
             {messages.length <= 1 && (
                 <div className="max-w-3xl mx-auto w-full my-auto py-6 animate-slide-up">
                     <div className="text-center mb-9">
-                        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5 border border-[rgba(232,137,47,0.3)] bg-[rgba(232,137,47,0.08)]">
-                            <span className="font-serif italic text-3xl text-ember-300 leading-none pt-1">A</span>
+                        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5 border border-[rgba(var(--accent-rgb),0.3)] bg-[rgba(var(--accent-rgb),0.08)]">
+                            <span className="font-serif italic text-3xl text-[color:var(--primary)] leading-none pt-1">A</span>
                         </div>
-                        <h2 className="font-serif text-[1.9rem] sm:text-[2.6rem] leading-[1.12] text-cream-100 mb-3">
+                        <h2 className="font-serif text-[1.9rem] sm:text-[2.6rem] leading-[1.12] text-[color:var(--text-primary)] mb-3">
                             {firstName ? (
                                 <>
                                     {firstName}, your path to{' '}
-                                    <em className="text-ember-300">{goalLabel || 'your goal'}</em>{' '}
+                                    <em className="text-[color:var(--primary)]">{goalLabel || 'your goal'}</em>{' '}
                                     starts here.
                                 </>
                             ) : (
@@ -72,7 +72,7 @@ export default function ChatWindow() {
                                 </>
                             )}
                         </h2>
-                        <p className="text-[13.5px] text-cream-500 max-w-md mx-auto leading-relaxed">
+                        <p className="text-[13.5px] text-[color:var(--text-dim)] max-w-md mx-auto leading-relaxed">
                             {hasProfile
                                 ? `I've noted your profile — ${sessionInfo.current_semester ? `semester ${sessionInfo.current_semester}, ` : ''}${sessionInfo.weekly_study_hours}h/week. Every answer below will be shaped by it.`
                                 : 'Ask anything below or type your own question. Tell me your goal and I\'ll build the plan around it.'}
@@ -85,16 +85,16 @@ export default function ChatWindow() {
                                 key={item.title}
                                 onClick={() => send(item.prompt)}
                                 disabled={isTyping}
-                                className="group glass-card card-lift p-4 rounded-xl text-left flex items-start gap-3.5 hover:border-[rgba(232,137,47,0.4)] disabled:opacity-50 transition-colors"
+                                className="group glass-card card-lift p-4 rounded-xl text-left flex items-start gap-3.5 hover:border-[rgba(var(--accent-rgb),0.4)] disabled:opacity-50 transition-colors"
                             >
-                                <div className="p-2 rounded-lg bg-[rgba(232,137,47,0.1)] border border-[rgba(232,137,47,0.2)] text-ember-300 flex-shrink-0">
+                                <div className="p-2 rounded-lg bg-[rgba(var(--accent-rgb),0.1)] border border-[rgba(var(--accent-rgb),0.2)] text-[color:var(--primary)] flex-shrink-0">
                                     {item.icon}
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <div className="text-[13px] font-semibold text-cream-100 group-hover:text-ember-300 transition-colors">
+                                    <div className="text-[13px] font-semibold text-[color:var(--text-primary)] group-hover:text-[color:var(--primary)] transition-colors">
                                         {item.title}
                                     </div>
-                                    <div className="text-[11.5px] text-cream-500 line-clamp-2 mt-0.5 leading-relaxed">
+                                    <div className="text-[11.5px] text-[color:var(--text-dim)] line-clamp-2 mt-0.5 leading-relaxed">
                                         {item.desc}
                                     </div>
                                 </div>

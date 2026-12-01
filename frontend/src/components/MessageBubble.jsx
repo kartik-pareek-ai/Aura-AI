@@ -47,14 +47,14 @@ export default function MessageBubble({ message }) {
                                 {message.content}
                             </ReactMarkdown>
                         </div>
-                        <div className="flex justify-end mt-2 pt-1.5 border-t border-[rgba(244,239,228,0.08)] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                        <div className="flex justify-end mt-2 pt-1.5 border-t border-[rgba(var(--line-rgb),0.08)] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                             <button
                                 onClick={handleCopy}
-                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
-                                style={{ background: 'rgba(255,255,255,0.04)' }}
+                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs text-[color:var(--text-muted)] hover:text-[color:var(--text-primary)] transition-colors"
+                                style={{ background: 'rgba(var(--line-rgb),0.05)' }}
                                 title="Copy response"
                             >
-                                {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                                {copied ? <Check size={12} className="text-[color:var(--success)]" /> : <Copy size={12} />}
                                 <span>{copied ? 'Copied' : 'Copy'}</span>
                             </button>
                         </div>

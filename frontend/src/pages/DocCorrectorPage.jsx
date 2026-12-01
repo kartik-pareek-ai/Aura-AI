@@ -18,7 +18,7 @@ const DOC_TYPES = [
     { id: 'essay', label: 'Essay' }, { id: 'resume', label: 'Resume' },
 ]
 
-const CHANGE_COLORS = { Grammar: '#63b57a', Spelling: '#7fa8c9', Style: '#e8892f', Tone: '#cfa44e', General: '#7d7464' }
+const CHANGE_COLORS = { Grammar: 'var(--success)', Spelling: 'var(--info)', Style: 'var(--primary)', Tone: 'var(--warning)', General: 'var(--text-dim)' }
 
 const ScoreBar = ({ label, value, max = 100, color }) => {
     return (
@@ -91,12 +91,12 @@ export default function DocCorrectorPage() {
     const improvementColor = (score) => score >= 80 ? 'var(--success)' : score >= 60 ? 'var(--warning)' : 'var(--danger)'
 
     return (
-        <div className="page-enter" style={{ minHeight: '100vh', padding: '2rem 1rem' }}>
+        <div className="page-enter" style={{ minHeight: 'calc(100vh - 100px)', padding: '2rem 1rem' }}>
             <div style={{ maxWidth: 920, margin: '0 auto' }}>
                 
                 <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: '0.6rem' }}>
-                        <div style={{ padding: '0.5rem', borderRadius: 12, background: 'var(--primary)', boxShadow: '0 4px 20px rgba(232,137,47,0.35)' }}>
+                        <div style={{ padding: '0.5rem', borderRadius: 12, background: 'var(--primary)', boxShadow: '0 4px 20px rgba(var(--accent-rgb),0.35)' }}>
                             <Wand2 size={22} color="white" />
                         </div>
                     </div>
@@ -128,7 +128,7 @@ export default function DocCorrectorPage() {
                                     <button key={m.id} onClick={() => setCorrectionMode(m.id)} style={{
                                         padding: '0.55rem 0.6rem', borderRadius: 10, cursor: 'pointer', textAlign: 'left',
                                         border: correctionMode === m.id ? '1.5px solid #10B981' : '1px solid var(--border-subtle)',
-                                        background: correctionMode === m.id ? 'rgba(16,185,129,0.08)' : 'var(--bg-secondary)',
+                                        background: correctionMode === m.id ? 'rgba(var(--success-rgb),0.08)' : 'var(--bg-secondary)',
                                         transition: 'all 0.2s'
                                     }}>
                                         <div style={{ fontWeight: 700, fontSize: '0.78rem', color: 'var(--text-primary)' }}>{m.label}</div>
@@ -145,13 +145,13 @@ export default function DocCorrectorPage() {
                                 style={{
                                     width: '100%', minHeight: 240, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
                                     borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem',
-                                    fontFamily: 'Figtree, sans-serif', resize: 'vertical', outline: 'none', lineHeight: 1.7, boxSizing: 'border-box'
+                                    fontFamily: "'Plus Jakarta Sans', sans-serif", resize: 'vertical', outline: 'none', lineHeight: 1.7, boxSizing: 'border-box'
                                 }} />
                         ) : (
                             <div onDragOver={e => e.preventDefault()} onDrop={handleDrop}
                                 onClick={() => fileRef.current.click()}
                                 style={{
-                                    border: `2px dashed ${file ? '#10B981' : 'var(--border-input)'}`, borderRadius: 14,
+                                    border: `2px dashed ${file ? 'var(--success)' : 'var(--border-input)'}`, borderRadius: 14,
                                     padding: '3rem 2rem', textAlign: 'center', cursor: 'pointer',
                                     background: file ? 'var(--bg-secondary)' : 'var(--bg-card)', transition: 'all 0.2s', minHeight: 240, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'
                                 }}>
@@ -159,13 +159,13 @@ export default function DocCorrectorPage() {
                                     onChange={e => { setFile(e.target.files[0]); setError('') }} />
                                 {file ? (
                                     <div>
-                                        <CheckCircle size={40} color="#10B981" style={{ margin: '0 auto 0.75rem' }} />
-                                        <p style={{ color: '#10B981', fontWeight: 600 }}>{file.name}</p>
+                                        <CheckCircle size={40} color="var(--success)" style={{ margin: '0 auto 0.75rem' }} />
+                                        <p style={{ color: 'var(--success)', fontWeight: 600 }}>{file.name}</p>
                                         <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>{(file.size / 1024).toFixed(1)} KB</p>
                                     </div>
                                 ) : (
                                     <div>
-                                        <Upload size={40} color="#10B981" style={{ margin: '0 auto 0.75rem' }} />
+                                        <Upload size={40} color="var(--success)" style={{ margin: '0 auto 0.75rem' }} />
                                         <p style={{ color: 'var(--text-primary)', fontWeight: 600, marginBottom: 4 }}>Drag & drop your document</p>
                                         <p style={{ color: 'var(--text-muted)', fontSize: '0.83rem' }}>PDF, DOCX, or TXT • Max 3MB</p>
                                     </div>
@@ -174,9 +174,9 @@ export default function DocCorrectorPage() {
                         )}
 
                         {error && (
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: '1rem', padding: '0.75rem 1rem', background: 'rgba(224,123,106,0.1)', border: '1px solid rgba(224,123,106,0.35)', borderRadius: 10 }}>
-                                <AlertCircle size={16} color="#EF4444" />
-                                <p style={{ color: '#DC2626', fontSize: '0.85rem' }}>{error}</p>
+                            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: '1rem', padding: '0.75rem 1rem', background: 'rgba(var(--danger-rgb),0.1)', border: '1px solid rgba(var(--danger-rgb),0.35)', borderRadius: 10 }}>
+                                <AlertCircle size={16} color="var(--danger)" />
+                                <p style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</p>
                             </div>
                         )}
 
@@ -225,7 +225,7 @@ export default function DocCorrectorPage() {
 
                             
                             <div className="glass-card" style={{ padding: '1.25rem', textAlign: 'center' }}>
-                                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#3B82F6' }}>
+                                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--info)' }}>
                                     <CountUp value={result.error_count || result.changes_summary?.reduce((s, c) => s + (c.count || 0), 0) || 0} />
                                 </div>
                                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>Issues Fixed</div>
@@ -237,10 +237,10 @@ export default function DocCorrectorPage() {
                                 {result.changes_summary?.map((ch, i) => (
                                     <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem', fontSize: '0.78rem' }}>
                                         <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                                            <span style={{ width: 8, height: 8, borderRadius: '50%', background: CHANGE_COLORS[ch.type] || '#6B7280', flexShrink: 0, display: 'inline-block' }} />
+                                            <span style={{ width: 8, height: 8, borderRadius: '50%', background: CHANGE_COLORS[ch.type] || 'var(--text-dim)', flexShrink: 0, display: 'inline-block' }} />
                                             <span style={{ color: 'var(--text-secondary)' }}>{ch.type}</span>
                                         </span>
-                                        <span className="tnum" style={{ fontWeight: 700, color: CHANGE_COLORS[ch.type] || '#6B7280' }}>{ch.count}</span>
+                                        <span className="tnum" style={{ fontWeight: 700, color: CHANGE_COLORS[ch.type] || 'var(--text-dim)' }}>{ch.count}</span>
                                     </div>
                                 ))}
                             </div>
@@ -254,7 +254,7 @@ export default function DocCorrectorPage() {
                                 </h3>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                                     {result.key_improvements.map((imp, i) => (
-                                        <span key={i} style={{ padding: '4px 12px', borderRadius: 20, background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#10B981', fontSize: '0.8rem', fontWeight: 500 }}>
+                                        <span key={i} style={{ padding: '4px 12px', borderRadius: 20, background: 'rgba(var(--success-rgb),0.1)', border: '1px solid rgba(var(--success-rgb),0.3)', color: 'var(--success)', fontSize: '0.8rem', fontWeight: 500 }}>
                                             {imp}
                                         </span>
                                     ))}
@@ -270,11 +270,11 @@ export default function DocCorrectorPage() {
                                 </h3>
                                 <div style={{ display: 'flex', gap: 8 }}>
                                     {inputMode === 'paste' && (
-                                        <button onClick={() => setShowDiff(!showDiff)} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.45rem 0.85rem', borderRadius: 9, border: '1px solid var(--border-subtle)', background: showDiff ? 'var(--primary)' : 'var(--bg-secondary)', color: showDiff ? 'white' : 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600, fontSize: '0.78rem' }}>
+                                        <button onClick={() => setShowDiff(!showDiff)} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.45rem 0.85rem', borderRadius: 9, border: '1px solid var(--border-subtle)', background: showDiff ? 'var(--primary)' : 'var(--bg-secondary)', color: showDiff ? 'var(--primary-ink)' : 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600, fontSize: '0.78rem' }}>
                                             <Diff size={13} />Diff View
                                         </button>
                                     )}
-                                    <button onClick={copyResult} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.45rem 0.85rem', borderRadius: 9, border: '1px solid var(--border-subtle)', background: copied ? '#10B981' : 'var(--bg-secondary)', color: copied ? 'white' : 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600, fontSize: '0.78rem', transition: 'all 0.2s' }}>
+                                    <button onClick={copyResult} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.45rem 0.85rem', borderRadius: 9, border: '1px solid var(--border-subtle)', background: copied ? 'var(--success)' : 'var(--bg-secondary)', color: copied ? 'var(--primary-ink)' : 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600, fontSize: '0.78rem', transition: 'all 0.2s' }}>
                                         {copied ? <ClipboardCheck size={13} /> : <Copy size={13} />}{copied ? 'Copied!' : 'Copy'}
                                     </button>
                                     <button onClick={downloadTxt} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '0.45rem 0.85rem', borderRadius: 9, border: '1px solid var(--border-subtle)', background: 'var(--bg-secondary)', color: 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600, fontSize: '0.78rem' }}>
@@ -290,14 +290,14 @@ export default function DocCorrectorPage() {
                             {showDiff && inputMode === 'paste' ? (
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                                     <div>
-                                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#EF4444', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: 1 }}>Original</div>
-                                        <div style={{ whiteSpace: 'pre-wrap', color: 'var(--text-muted)', fontSize: '0.85rem', lineHeight: 1.7, padding: '1rem', background: 'rgba(239,68,68,0.04)', borderRadius: 8, border: '1px solid rgba(239,68,68,0.15)', minHeight: 200 }}>
+                                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--danger)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: 1 }}>Original</div>
+                                        <div style={{ whiteSpace: 'pre-wrap', color: 'var(--text-muted)', fontSize: '0.85rem', lineHeight: 1.7, padding: '1rem', background: 'rgba(var(--danger-rgb),0.04)', borderRadius: 8, border: '1px solid rgba(var(--danger-rgb),0.15)', minHeight: 200 }}>
                                             {text}
                                         </div>
                                     </div>
                                     <div>
-                                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#10B981', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: 1 }}>Corrected</div>
-                                        <div style={{ whiteSpace: 'pre-wrap', color: 'var(--text-primary)', fontSize: '0.85rem', lineHeight: 1.7, padding: '1rem', background: 'rgba(16,185,129,0.04)', borderRadius: 8, border: '1px solid rgba(16,185,129,0.15)', minHeight: 200 }}>
+                                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--success)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: 1 }}>Corrected</div>
+                                        <div style={{ whiteSpace: 'pre-wrap', color: 'var(--text-primary)', fontSize: '0.85rem', lineHeight: 1.7, padding: '1rem', background: 'rgba(var(--success-rgb),0.04)', borderRadius: 8, border: '1px solid rgba(var(--success-rgb),0.15)', minHeight: 200 }}>
                                             {result.corrected_text}
                                         </div>
                                     </div>
@@ -310,7 +310,7 @@ export default function DocCorrectorPage() {
 
                             
                             {result.writing_tips?.length > 0 && (
-                                <div style={{ marginTop: '1.25rem', padding: '1rem', background: 'rgba(232,137,47,0.06)', borderRadius: 10, border: '1px solid rgba(232,137,47,0.2)' }}>
+                                <div style={{ marginTop: '1.25rem', padding: '1rem', background: 'rgba(var(--accent-rgb),0.06)', borderRadius: 10, border: '1px solid rgba(var(--accent-rgb),0.2)' }}>
                                     <h4 style={{ color: 'var(--primary)', fontSize: '0.82rem', fontWeight: 700, marginBottom: '0.5rem' }}>Writing Tips</h4>
                                     {result.writing_tips.map((tip, i) => (
                                         <p key={i} style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', margin: '0.3rem 0' }}>• {tip}</p>
