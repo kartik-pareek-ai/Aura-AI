@@ -3,8 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import {
     Home, MessagesSquare, FileText, Mic, Map, Hammer, Wand2,
-    LibraryBig, History, Info, ArrowUpRight, Search, Sun, Moon,
-    Route, Sparkles
+    LibraryBig, History, Info, ArrowUpRight, Search, Route, Sparkles
 } from 'lucide-react'
 
 const NAV_SPRING = { type: 'spring', bounce: 0, duration: 0.4 }
@@ -16,7 +15,7 @@ function NavItem({ to, icon: Icon, children, end }) {
             end={end}
             className={({ isActive }) =>
                 `relative flex items-center gap-2.5 px-3.5 py-2.5 rounded-full text-[13.5px] font-semibold transition-colors ${
-                    isActive ? 'text-[color:var(--primary)]' : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-primary)]'
+                    isActive ? 'text-[#0d0d0d]' : 'text-[color:var(--shell-muted)] hover:text-[color:var(--shell-text)]'
                 }`
             }
         >
@@ -26,7 +25,7 @@ function NavItem({ to, icon: Icon, children, end }) {
                         <motion.span
                             layoutId="shell-nav-pill"
                             className="absolute inset-0 rounded-full"
-                            style={{ background: 'var(--accent-100)', border: '1px solid rgba(var(--accent-rgb), 0.25)' }}
+                            style={{ background: 'var(--accent)' }}
                             transition={NAV_SPRING}
                         />
                     )}
@@ -41,7 +40,7 @@ function NavItem({ to, icon: Icon, children, end }) {
 function NavGroup({ label, children }) {
     return (
         <div className="mb-5">
-            <div className="px-3.5 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[color:var(--text-dim)]">
+            <div className="px-3.5 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[color:var(--shell-muted)]">
                 {label}
             </div>
             <div className="flex flex-col gap-0.5">{children}</div>
@@ -49,33 +48,12 @@ function NavGroup({ label, children }) {
     )
 }
 
-export function ThemeToggle() {
-    const [dark, setDark] = useState(() =>
-        typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark'
-    )
-    const toggle = () => {
-        const next = !dark
-        setDark(next)
-        document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light')
-        try { localStorage.setItem('aura-theme', next ? 'dark' : 'light') } catch (e) { }
-    }
-    return (
-        <button
-            onClick={toggle}
-            aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="flex items-center justify-center w-10 h-10 rounded-full border border-[color:var(--border-subtle)] bg-[color:var(--bg-card)] text-[color:var(--text-muted)] hover:text-[color:var(--text-primary)] transition-colors"
-        >
-            {dark ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
-    )
-}
-
 export function Sidebar() {
     return (
-        <aside className="hidden lg:flex flex-col w-64 flex-shrink-0 rounded-[26px] bg-[color:var(--bg-secondary)] border border-[color:var(--border-subtle)] p-4 overflow-y-auto">
+        <aside className="hidden lg:flex flex-col w-64 flex-shrink-0 rounded-[26px] bg-[color:var(--shell-bg)] border border-[color:var(--shell-line)] p-4 overflow-y-auto">
             <NavLink to="/" className="flex items-baseline gap-1.5 px-2 pt-1 pb-5">
-                <span className="font-serif text-[1.4rem] leading-none text-[color:var(--text-primary)]">Aura</span>
-                <span className="font-serif italic text-[1rem] text-[color:var(--primary)]">AI</span>
+                <span className="font-serif text-[1.4rem] leading-none font-extrabold tracking-[-0.04em] text-[color:var(--shell-text)]">Aura</span>
+                <span className="font-script text-[1.6rem] leading-none text-[color:var(--shell-text)]">AI</span>
             </NavLink>
 
             <NavGroup label="Workspace">
@@ -94,19 +72,19 @@ export function Sidebar() {
                 <NavItem to="/about" icon={Info}>About</NavItem>
             </NavGroup>
 
-            <div className="mt-auto rounded-2xl border border-[color:var(--border-subtle)] bg-[color:var(--bg-card)] p-4">
+            <div className="mt-auto rounded-2xl border border-[color:var(--shell-card-line)] bg-[color:var(--shell-card)] p-4">
                 <div className="flex items-center gap-2 mb-1.5">
-                    <Route size={14} className="text-[color:var(--primary)]" />
-                    <span className="text-[12.5px] font-bold text-[color:var(--text-primary)]">Your roadmap</span>
+                    <Route size={14} className="text-[color:var(--shell-text)]" />
+                    <span className="text-[12.5px] font-bold text-[color:var(--shell-text)]">Your roadmap</span>
                 </div>
-                <p className="text-[11.5px] leading-relaxed text-[color:var(--text-muted)] mb-3">
+                <p className="text-[11.5px] leading-relaxed text-[color:var(--shell-muted)] mb-3">
                     Semester paths, milestone plans, and interview scores — synced to your private workspace history.
                 </p>
                 <div className="flex gap-2">
-                    <NavLink to="/roadmaps" className="flex-1 text-center text-[11.5px] font-semibold rounded-full py-1.5 bg-[color:var(--accent-100)] text-[color:var(--primary)] border border-[rgba(var(--accent-rgb),0.25)]">
+                    <NavLink to="/roadmaps" className="flex-1 text-center text-[11.5px] font-bold rounded-full py-1.5 bg-[color:var(--accent)] text-[#0d0d0d]">
                         Roadmaps
                     </NavLink>
-                    <NavLink to="/history" className="flex-1 text-center text-[11.5px] font-semibold rounded-full py-1.5 border border-[color:var(--border-subtle)] text-[color:var(--text-muted)]">
+                    <NavLink to="/history" className="flex-1 text-center text-[11.5px] font-semibold rounded-full py-1.5 border border-[color:var(--shell-line)] text-[color:var(--shell-muted)]">
                         History
                     </NavLink>
                 </div>
@@ -139,7 +117,7 @@ export function Topbar() {
     }
 
     return (
-        <header className="flex items-center gap-3 rounded-[26px] bg-[color:var(--bg-secondary)] border border-[color:var(--border-subtle)] px-4 py-3">
+        <header className="flex items-center gap-3 rounded-[26px] bg-[color:var(--shell-bg)] border border-[color:var(--shell-line)] px-4 py-3">
             <form onSubmit={jump} className="flex-1 max-w-md">
                 <div className="flex items-center gap-2 rounded-full border border-[color:var(--border-subtle)] bg-[color:var(--bg-card)] px-3.5 py-2">
                     <Search size={14} className="text-[color:var(--text-dim)] flex-shrink-0" />
@@ -153,7 +131,6 @@ export function Topbar() {
             </form>
 
             <div className="ml-auto flex items-center gap-2">
-                <ThemeToggle />
                 <NavLink to="/chat">
                     <button className="btn-primary hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-[13px]">
                         <Sparkles size={14} />

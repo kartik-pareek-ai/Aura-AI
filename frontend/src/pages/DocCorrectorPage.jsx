@@ -127,7 +127,7 @@ export default function DocCorrectorPage() {
                                 {MODES.map(m => (
                                     <button key={m.id} onClick={() => setCorrectionMode(m.id)} style={{
                                         padding: '0.55rem 0.6rem', borderRadius: 10, cursor: 'pointer', textAlign: 'left',
-                                        border: correctionMode === m.id ? '1.5px solid #10B981' : '1px solid var(--border-subtle)',
+                                        border: correctionMode === m.id ? '1.5px solid var(--primary)' : '1px solid var(--border-subtle)',
                                         background: correctionMode === m.id ? 'rgba(var(--success-rgb),0.08)' : 'var(--bg-secondary)',
                                         transition: 'all 0.2s'
                                     }}>
@@ -145,7 +145,7 @@ export default function DocCorrectorPage() {
                                 style={{
                                     width: '100%', minHeight: 240, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
                                     borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem',
-                                    fontFamily: "'Plus Jakarta Sans', sans-serif", resize: 'vertical', outline: 'none', lineHeight: 1.7, boxSizing: 'border-box'
+                                    fontFamily: "'Inter Tight', sans-serif", resize: 'vertical', outline: 'none', lineHeight: 1.7, boxSizing: 'border-box'
                                 }} />
                         ) : (
                             <div onDragOver={e => e.preventDefault()} onDrop={handleDrop}

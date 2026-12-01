@@ -1,4 +1,4 @@
-import { Heart, Sparkles, Code2, Cpu, Database, Layout, ShieldCheck, ArrowRight, Github, ExternalLink, Atom, Zap, Palette, FlaskConical, Brain, Plug, Compass, HardDrive } from 'lucide-react'
+import { Sparkles, Cpu, Database, Layout, ShieldCheck, ArrowRight, Github, Linkedin, Atom, Zap, Palette, FlaskConical, Brain, Plug, Compass, HardDrive } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { RiseTitle, MagneticButton } from '../components/motion/MotionPrimitives.jsx'
 
@@ -42,26 +42,29 @@ const TEAM_MEMBERS = [
         name: 'Kartik Pareek',
         badge: 'Team Lead',
         roleLine: 'Full-Stack Engineer & AI Systems Developer',
-        bio: 'Led the architecture and overall build of Aura AI, including the Flask REST API backend, React frontend, Groq GPT-OSS inference pipeline, and document scoring systems.',
+        bio: 'Led the architecture and overall build of Aura AI — the Flask REST API backend, React frontend shell, Groq GPT-OSS inference pipeline, and the document scoring systems that power the mentor, resume and interview tools.',
         github: 'https://github.com/kartik-pareek-ai',
+        linkedin: 'https://www.linkedin.com/in/kartikpareekai',
         accent: 'var(--primary)',
     },
     {
         initials: 'VD',
         name: 'Vijay Dhakad',
-        badge: 'Contributor',
-        roleLine: 'Aura AI contributor',
-        bio: 'Contributed to the team\'s development work on Aura AI for CS50x.',
+        badge: 'AI Engineer',
+        roleLine: 'AI & Backend Engineer — Groq LLM Systems',
+        bio: 'Owned Aura\'s AI backend end to end: Groq GPT-OSS orchestration with task-routed model fallback, NDJSON token-by-token chat streaming, resume and job-description analysis pipelines, the mock-interview engine, the offline eval harness, and the SQLite progress store.',
         github: 'https://github.com/vijaydhakad9',
+        linkedin: 'https://www.linkedin.com/in/vijay-dhakad-56ba2b388/',
         accent: 'var(--info)',
     },
     {
         initials: 'AJ',
         name: 'Anubhav Joshi',
-        badge: 'Contributor',
-        roleLine: 'Aura AI contributor',
-        bio: 'Contributed to the team\'s development work on Aura AI for CS50x.',
+        badge: 'Frontend Engineer',
+        roleLine: 'Frontend & UI Engineer — React & Design System',
+        bio: 'Built Aura\'s React 18 + Vite interface — the design system and theme layer, the workspace shell with sidebar and topbar, every tool page from resume studio to mock interviews, the motion primitives, and fully responsive mobile layouts.',
         github: 'https://github.com/AnavJoshi',
+        linkedin: 'https://www.linkedin.com/in/anubhav-joshi-357219424/',
         accent: 'var(--success)',
     },
 ]
@@ -111,10 +114,16 @@ export default function AboutPage() {
                                     <h2 className="font-serif text-4xl mb-2 text-[color:var(--text-primary)]">{member.name}</h2>
                                     <p className="text-sm font-semibold text-[color:var(--primary)] mb-3">{member.roleLine}</p>
                                     <p className="text-sm text-[color:var(--text-muted)] leading-relaxed mb-5">{member.bio}</p>
-                                    <a href={member.github} target="_blank" rel="noreferrer"
-                                        className="inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--text-primary)] hover:text-[color:var(--primary)] transition-colors">
-                                        GitHub <ExternalLink size={14} />
-                                    </a>
+                                    <div className="flex items-center justify-center md:justify-start gap-5 mt-5">
+                                        <a href={member.github} target="_blank" rel="noreferrer"
+                                            className="inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--text-primary)] hover:text-[color:var(--primary)] transition-colors">
+                                            <Github size={15} /> GitHub
+                                        </a>
+                                        <a href={member.linkedin} target="_blank" rel="noreferrer"
+                                            className="inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--text-primary)] hover:text-[color:var(--primary)] transition-colors">
+                                            <Linkedin size={15} /> LinkedIn
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>

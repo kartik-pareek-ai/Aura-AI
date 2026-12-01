@@ -289,7 +289,7 @@ export default function ResumePage() {
                                     onChange={e => setExtracted(prev => ({ ...prev, text: e.target.value }))}
                                     style={{
                                         width: '100%', minHeight: 180, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                                        borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.85rem', fontFamily: "'Plus Jakarta Sans', sans-serif",
+                                        borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.85rem', fontFamily: "'Inter Tight', sans-serif",
                                         resize: 'vertical', outline: 'none', lineHeight: 1.6
                                     }} />
                             </div>
@@ -300,7 +300,7 @@ export default function ResumePage() {
                             placeholder="Paste your full resume text here…&#10;&#10;Example:&#10;Name: Alex Kumar&#10;Email: alex@email.com&#10;Skills: Python, React, Machine Learning...&#10;Experience: ..."
                             style={{
                                 width: '100%', minHeight: 280, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                                borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem', fontFamily: "'Plus Jakarta Sans', sans-serif",
+                                borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem', fontFamily: "'Inter Tight', sans-serif",
                                 resize: 'vertical', outline: 'none', lineHeight: 1.6
                             }} />
                     )}
@@ -339,13 +339,13 @@ export default function ResumePage() {
                         style={{
                             width: '100%', marginBottom: '0.75rem', padding: '0.65rem 1rem', background: 'var(--bg-secondary)',
                             border: '1px solid var(--border-input)', borderRadius: 10, color: 'var(--text-primary)',
-                            fontSize: '0.88rem', fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
+                            fontSize: '0.88rem', fontFamily: "'Inter Tight', sans-serif", outline: 'none'
                         }} />
                     <textarea value={jdText} onChange={e => setJdText(e.target.value)}
                         placeholder="Paste the full job description here (responsibilities, requirements, skills)…"
                         style={{
                             width: '100%', minHeight: 140, background: 'var(--bg-secondary)', border: '1px solid var(--border-input)',
-                            borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem', fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            borderRadius: 12, padding: '1rem', color: 'var(--text-primary)', fontSize: '0.88rem', fontFamily: "'Inter Tight', sans-serif",
                             resize: 'vertical', outline: 'none', lineHeight: 1.6
                         }} />
 

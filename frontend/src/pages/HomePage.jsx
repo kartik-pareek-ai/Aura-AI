@@ -1,8 +1,17 @@
 import { useState } from 'react'
 import { useNavigate, NavLink } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, FileText, Mic, Map, MessagesSquare } from 'lucide-react'
+import {
+    ArrowRight, ArrowUpRight, MessagesSquare, FileText, Hammer, Wand2,
+    Mic, Map, LibraryBig, History,
+} from 'lucide-react'
 import { useSession } from '../context/SessionContext.jsx'
 import { RiseTitle, MagneticButton } from '../components/motion/MotionPrimitives.jsx'
+import InkCanvas from '../components/molten/InkCanvas.jsx'
+import ScriptWord from '../components/molten/ScriptWord.jsx'
+import MoltenManifesto from '../components/molten/MoltenManifesto.jsx'
+import MoltenTiles, { INK_TILES } from '../components/molten/MoltenTiles.jsx'
+import ScrollGrow from '../components/molten/ScrollGrow.jsx'
+import FooterInk from '../components/molten/FooterInk.jsx'
 
 const QUICK_PROMPTS = [
     'How do I become an AI/ML Engineer?',
@@ -11,39 +20,15 @@ const QUICK_PROMPTS = [
     'Compare Data Scientist vs Data Engineer',
 ]
 
-const TOOLS = [
-    {
-        index: '01',
-        accent: 'var(--primary)',
-        title: 'Career Mentor',
-        description: 'A conversational advisor that knows your profile, your semester, and your goal — in plain language.',
-        link: '/chat',
-        actionText: 'Start a conversation',
-    },
-    {
-        index: '02',
-        accent: 'var(--info)',
-        title: 'Resume Studio',
-        description: 'ATS scoring, keyword gaps, and a builder that writes bullets in your voice — not a template\'s.',
-        link: '/resume',
-        actionText: 'Analyze a resume',
-    },
-    {
-        index: '03',
-        accent: 'var(--warning)',
-        title: 'Mock Interviews',
-        description: 'Role- and level-matched questions with scored answers and a final grade card.',
-        link: '/interview',
-        actionText: 'Run a mock interview',
-    },
-    {
-        index: '04',
-        accent: 'var(--success)',
-        title: 'Roadmaps & Skill Gaps',
-        description: 'Semester-wise paths built from a curated knowledge base — prioritized by what you\'re missing.',
-        link: '/roadmaps',
-        actionText: 'See the roadmaps',
-    },
+const TOOL_TILES = [
+    { title: 'Career Mentor', label: 'Mentor', kind: 'Chat', tile: INK_TILES[0], icon: <MessagesSquare size={30} />, href: '/chat' },
+    { title: 'Resume Studio', label: 'Resume', kind: 'ATS', tile: INK_TILES[1], icon: <FileText size={30} />, href: '/resume' },
+    { title: 'Resume Builder', label: 'Builder', kind: 'Studio', tile: INK_TILES[2], icon: <Hammer size={30} />, href: '/resume/build' },
+    { title: 'Doc Corrector', label: 'Corrector', kind: 'Editor', tile: INK_TILES[3], icon: <Wand2 size={30} />, href: '/doc-editor' },
+    { title: 'Mock Interviews', label: 'Interview', kind: 'Practice', tile: INK_TILES[4], icon: <Mic size={30} />, href: '/interview' },
+    { title: 'Roadmaps', label: 'Roadmaps', kind: 'Paths', tile: INK_TILES[5], icon: <Map size={30} />, href: '/roadmaps' },
+    { title: 'Career Database', label: 'Careers', kind: '50+ roles', tile: INK_TILES[6], icon: <LibraryBig size={30} />, href: '/careers' },
+    { title: 'History', label: 'Progress', kind: 'Saved', tile: INK_TILES[7], icon: <History size={30} />, href: '/history' },
 ]
 
 export default function HomePage() {
@@ -65,16 +50,28 @@ export default function HomePage() {
     }
 
     return (
-        <div className="min-h-[calc(100vh-100px)] flex flex-col max-w-5xl mx-auto px-6 pt-14 sm:pt-20 pb-16">
-            {/* Hero */}
-            <div className="max-w-3xl mb-16 sm:mb-24">
+        <div className="min-h-[calc(100vh-100px)] flex flex-col max-w-6xl mx-auto px-6 sm:px-10 pt-14 sm:pt-20 pb-16">
+            {/* Hero — molten ink trails the pointer and turns chrome over the title */}
+            <div className="relative mb-10 sm:mb-14">
+                <InkCanvas
+                    mode={0}
+                    intro="swoosh"
+                    ink={[0.05, 0.05, 0.05]}
+                    maskSelector=".molten-hero-mask"
+                    className="z-20"
+                />
+                <div className="max-w-3xl relative z-10">
+                <div className="flex items-baseline gap-2.5 mb-5">
+                    <span className="text-[1.7rem] font-extrabold tracking-[-0.04em] text-[color:var(--text-primary)]">AURA</span>
+                    <ScriptWord className="text-[2.7rem] leading-none text-[color:var(--primary)]" delay={150}>ai</ScriptWord>
+                </div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--primary)] mb-6">
                     Free · Private · No login
                 </p>
 
                 <h1 className="font-serif text-[2.75rem] sm:text-7xl leading-[1.04] tracking-[-0.01em] text-[color:var(--text-primary)] mb-7">
-                    <span className="block"><RiseTitle text="Career guidance that" /></span>
-                    <span className="block"><RiseTitle text="actually knows you." className="text-[color:var(--primary)]" delay={0.18} /></span>
+                    <span className="block molten-hero-mask"><RiseTitle text="Career guidance that" /></span>
+                    <span className="block molten-hero-mask"><RiseTitle text="actually knows you." className="text-[color:var(--primary)]" delay={0.18} /></span>
                 </h1>
 
                 <p className="text-[15px] sm:text-lg text-[color:var(--text-dim)] leading-relaxed max-w-xl mb-10">
@@ -115,57 +112,68 @@ export default function HomePage() {
                         </button>
                     ))}
                 </div>
+                </div>
             </div>
 
-            {/* Tool index */}
-            <div className="border-t border-[rgba(var(--line-rgb),0.12)] mb-20">
-                <div className="flex items-baseline justify-between py-5">
-                    <h2 className="font-serif text-2xl text-[color:var(--text-primary)]">The toolkit</h2>
-                    <NavLink
-                        to="/careers"
-                        className="text-[12px] text-[color:var(--text-dim)] hover:text-[color:var(--text-primary)] inline-flex items-center gap-1 transition-colors"
+            {/* Showreel — panel grows to full bleed on scroll */}
+            <ScrollGrow className="-mx-6 sm:-mx-10">
+                <div className="flex h-full flex-col items-center justify-center gap-5 px-8 text-center">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-white/60">One workspace</p>
+                    <h2 className="max-w-3xl text-[clamp(2rem,6vw,4.5rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.04em] text-white">
+                        Every tool your career needs, melting into one place.
+                    </h2>
+                    <p className="max-w-md text-[14px] leading-relaxed text-white/75">
+                        Mentor, resume studio, mock interviews and roadmaps — powered by one short profile.
+                    </p>
+                    <MagneticButton
+                        onClick={() => navigate('/chat')}
+                        className="mt-2 inline-flex items-center gap-2 rounded-full border-2 border-white bg-white px-6 py-2.5 text-[14px] font-bold text-[#0a2bd8] transition-transform hover:-translate-y-0.5"
                     >
-                        50+ career paths <ArrowUpRight size={13} />
-                    </NavLink>
+                        Start Mentoring <ArrowRight size={15} />
+                    </MagneticButton>
                 </div>
+            </ScrollGrow>
 
-                <div>
-                    {TOOLS.map((tool) => (
-                        <NavLink
-                            key={tool.index}
-                            to={tool.link}
-                            className="group grid grid-cols-[2.5rem_1fr_auto] sm:grid-cols-[3rem_1fr_1fr_auto] items-baseline gap-x-4 gap-y-1 border-t border-[rgba(var(--line-rgb),0.08)] py-6 sm:py-7 transition-colors hover:bg-[rgba(var(--line-rgb),0.02)]"
-                            style={{ '--tool-accent': tool.accent }}
-                        >
-                            <span className="font-serif italic text-lg" style={{ color: tool.accent }}>{tool.index}</span>
-                            <h3 className="font-serif text-xl sm:text-2xl text-[color:var(--text-primary)] transition-colors">
-                                <span className="group-hover:text-[var(--tool-accent)] transition-colors inline-block">{tool.title}</span>
-                            </h3>
-                            <p className="col-span-2 sm:col-span-1 text-[13px] sm:text-sm text-[color:var(--text-dim)] leading-relaxed max-w-md">
-                                {tool.description}
-                            </p>
-                            <span className="col-start-3 sm:col-start-4 row-start-1 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[color:var(--text-dim)] group-hover:text-[var(--tool-accent)] transition-colors whitespace-nowrap">
-                                {tool.actionText}
-                                <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                            </span>
-                        </NavLink>
-                    ))}
-                </div>
+            {/* Manifesto — lines rise in under a curved yellow edge */}
+            <MoltenManifesto
+                kicker="Why Aura"
+                lines={[
+                    'Career mentorship,',
+                    'resume craft, mock interviews,',
+                    'and semester roadmaps —',
+                    'all in one warm workspace.',
+                ]}
+                className="-mx-6 sm:-mx-10"
+            />
+
+            {/* Tool grid — a liquid blob uncovers the tiles */}
+            <div className="flex items-baseline justify-between px-0 pb-2">
+                <h2 className="text-[clamp(1.6rem,3.4vw,2.4rem)] font-extrabold uppercase tracking-[-0.035em] text-[color:var(--text-primary)]">The toolkit</h2>
+                <NavLink
+                    to="/careers"
+                    className="text-[12px] font-semibold text-[color:var(--text-muted)] hover:text-[color:var(--text-primary)] inline-flex items-center gap-1 transition-colors"
+                >
+                    50+ career paths <ArrowUpRight size={13} />
+                </NavLink>
             </div>
+            <MoltenTiles tiles={TOOL_TILES} />
 
-            <footer className="mt-auto pt-8 border-t border-[rgba(var(--line-rgb),0.12)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12.5px] text-[color:var(--text-dim)]">
-                <div className="flex items-center gap-2">
-                    <span className="font-serif text-base text-[color:var(--text-primary)]">Aura</span>
-                    <span>·</span>
-                    <span>Built by Kartik Pareek, Vijay Dhakad and Anubhav Joshi for CS50x</span>
+            {/* Footer — yellow ink trails the pointer on black */}
+            <FooterInk sign="AURA" className="-mx-6 sm:-mx-10 rounded-t-[26px]">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12.5px] text-[#f6d400]/60">
+                    <div className="flex items-center gap-2">
+                        <span className="font-serif text-base text-[#f6d400]">Aura</span>
+                        <span>·</span>
+                        <span>Built by Kartik Pareek, Vijay Dhakad and Anubhav Joshi for CS50x</span>
+                    </div>
+                    <div className="flex items-center gap-6">
+                        <NavLink to="/chat" className="hover:text-[#f6d400] transition-colors">Mentor</NavLink>
+                        <NavLink to="/resume" className="hover:text-[#f6d400] transition-colors">Resume</NavLink>
+                        <NavLink to="/interview" className="hover:text-[#f6d400] transition-colors">Interview</NavLink>
+                        <NavLink to="/about" className="hover:text-[#f6d400] transition-colors">About</NavLink>
+                    </div>
                 </div>
-                <div className="flex items-center gap-6">
-                    <NavLink to="/chat" className="hover:text-[color:var(--text-primary)] transition-colors">Mentor</NavLink>
-                    <NavLink to="/resume" className="hover:text-[color:var(--text-primary)] transition-colors">Resume</NavLink>
-                    <NavLink to="/interview" className="hover:text-[color:var(--text-primary)] transition-colors">Interview</NavLink>
-                    <NavLink to="/about" className="hover:text-[color:var(--text-primary)] transition-colors">About</NavLink>
-                </div>
-            </footer>
+            </FooterInk>
         </div>
     )
 }

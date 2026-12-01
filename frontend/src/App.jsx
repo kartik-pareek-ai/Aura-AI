@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
 import { MotionPage } from './components/motion/MotionPrimitives.jsx'
@@ -15,6 +16,7 @@ import ResumeBuilderPage from './pages/ResumeBuilderPage.jsx'
 import DocEditorPage from './pages/DocCorrectorPage.jsx'
 import InterviewPage from './pages/InterviewPage.jsx'
 import HistoryPage from './pages/HistoryPage.jsx'
+import MoltenLoader from './components/molten/MoltenLoader.jsx'
 
 function AnimatedRoutes() {
     const location = useLocation()
@@ -38,9 +40,11 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
+    const [loaded, setLoaded] = useState(false)
     return (
         <SessionProvider>
             <BrowserRouter>
+                {!loaded && <MoltenLoader onDone={() => setLoaded(true)} />}
                 <div className="bg-orb bg-orb-1" />
                 <div className="bg-orb bg-orb-2" />
                 <div className="bg-orb bg-orb-3" />
@@ -64,7 +68,7 @@ export default function App() {
                             color: 'var(--text-primary)',
                             border: '1px solid var(--border-subtle)',
                             borderRadius: '12px',
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            fontFamily: "'Inter Tight', sans-serif",
                             fontSize: '0.88rem',
                             boxShadow: 'var(--shadow-md)'
                         },

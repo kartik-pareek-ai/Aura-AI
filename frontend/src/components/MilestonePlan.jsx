@@ -58,7 +58,7 @@ function PhaseCard({ phase, index, defaultOpen }) {
                 style={{
                     width: '100%', display: 'flex', alignItems: 'center', gap: 12,
                     padding: '1rem 1.25rem', background: 'transparent', border: 'none',
-                    cursor: 'pointer', textAlign: 'left', fontFamily: "'Plus Jakarta Sans', sans-serif"
+                    cursor: 'pointer', textAlign: 'left', fontFamily: "'Inter Tight', sans-serif"
                 }}
             >
                 <span style={{
@@ -147,7 +147,7 @@ export default function MilestonePlan({ careerRole }) {
                             style={{
                                 width: '100%', padding: '0.6rem 0.9rem', background: 'var(--bg-secondary)',
                                 border: '1px solid var(--border-input)', borderRadius: 10,
-                                color: 'var(--text-primary)', fontSize: '0.85rem', fontFamily: "'Plus Jakarta Sans', sans-serif", outline: 'none'
+                                color: 'var(--text-primary)', fontSize: '0.85rem', fontFamily: "'Inter Tight', sans-serif", outline: 'none'
                             }}
                         />
                     </div>
